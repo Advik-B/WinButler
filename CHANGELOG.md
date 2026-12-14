@@ -1,6 +1,14 @@
 # Changelog
 
-Notable changes to WinButler, by internal milestone. The current shipping version is **1.0.1**.
+Notable changes to WinButler, by internal milestone. The current shipping version is **1.0.3**.
+
+## v1.0.3 — 2026-12-14 · NVIDIA highlights made opt-in
+
+- **NVIDIA's unsaved highlights are no longer pre-selected for deletion.** The NVIDIA App keeps
+  auto-captured gameplay clips in `%TEMP%\Highlights` (often tens of GB). The Temp scanner rated
+  everything in Temp as Safe, so those clips were selected by default and deleted permanently.
+  Temp entries matching a `cautionPathFragments` rule are now offered as Caution (opt-in, never
+  pre-selected), and `\Temp\Highlights` is the first such rule.
 
 ## v1.0.2 — 2026-07-29 · Ghost-device cleanup + Activision/CoD fix
 

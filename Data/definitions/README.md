@@ -20,6 +20,9 @@ whole catalog. Files are merged in filename order, so ordering never changes beh
 ## How merging works
 
 - **Cache lists** (`alwaysSafeNames`, `denyFragments`, …) are **unioned** case-insensitively.
+  `cautionPathFragments` also apply to the Temp scanner: a temp entry matching one is offered as
+  Caution (opt-in, never pre-selected) instead of Safe. Use it for user content an app parks in `%TEMP%`,
+  such as NVIDIA's unsaved highlights (`\Temp\Highlights`).
 - **Redirect entries** merge by `targetName` — a later file with the same `targetName` replaces the earlier one. Keep `targetName` unique.
 - **Known-location entries** merge by `id` — same rule, keyed on `id`. Keep `id` unique.
 
