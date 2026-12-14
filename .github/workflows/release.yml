@@ -72,9 +72,12 @@ jobs:
       - name: Patch MSI install location to Program Files
         run: cscript //nologo tools\release\patch-msi-installdir.vbs Releases\WinButler-win.msi
 
-      - name: Create GitHub Release and upload artifacts
+      # Uploaded as a DRAFT on purpose: the repo has immutable releases enabled, so once a
+      # release is published its assets are locked and the fix-up below would fail (v1.0.3
+      # shipped with Setup.exe stuck on it that way). Drafts aren't locked; publish last.
+      - name: Create draft GitHub Release and upload artifacts
         run: >
-          vpk upload github --repoUrl https://github.com/Advik-B/WinButler --publish
+          vpk upload github --repoUrl https://github.com/Advik-B/WinButler
           --releaseName "WinButler v${{ steps.ver.outputs.version }}"
           --tag ${{ github.ref_name }} --token ${{ secrets.GITHUB_TOKEN }}
 
@@ -87,4 +90,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload ${{ github.ref_name }} Releases\WinButler-win.msi --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           gh release delete-asset ${{ github.ref_name }} WinButler-win-Setup.exe --yes
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # Publishing makes the release immutable and visible to the in-app updater, so it
+      # only happens once the asset list is final.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit ${{ github.ref_name }} --draft=false --latest
