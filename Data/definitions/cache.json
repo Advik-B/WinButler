@@ -16,8 +16,11 @@
     "_comment_cautionNames": "Cache-like names that may hold app data → require opt-in.",
     "cautionNames": [ "CacheStorage", "blob_storage" ],
 
-    "_comment_cautionPathFragments": "Paths forced to Caution even if named Cache (package stores, etc.).",
-    "cautionPathFragments": [ "\\Pub\\Cache" ],
+    "_comment_cautionPathFragments": "Paths forced to Caution even if named Cache (package stores, etc.). TempScanner honours these too, so user content an app parks in %TEMP% stays opt-in instead of pre-selected for permanent deletion.",
+    "cautionPathFragments": [
+      "\\Pub\\Cache",
+      "\\Temp\\Highlights"
+    ],
 
     "_comment_safeContextFragments": "A generic 'cache' folder is safe only when its path contains one of these known app/tool contexts.",
     "safeContextFragments": [

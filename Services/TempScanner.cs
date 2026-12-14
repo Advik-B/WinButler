@@ -77,14 +77,20 @@ public sealed class TempScanner : IScanner
             }
             catch { continue; }
 
+            // Temp is regenerable by definition — except where an app parks user content there
+            // (NVIDIA's unsaved highlights). Those stay offered, but opt-in, never pre-selected.
+            var keepable = _safeCaches.IsCautionPath(entry);
+
             results.Add(new CleanupTarget
             {
                 FullPath = entry,
                 DisplayName = $"{rootLabel}\\{Path.GetFileName(entry)}",
                 Category = CleanupCategory.Temp,
                 SizeBytes = size,
-                Risk = RiskLevel.Safe, // temp is regenerable by definition
-                Reason = "Temporary file/folder",
+                Risk = keepable ? RiskLevel.Caution : RiskLevel.Safe,
+                Reason = keepable
+                    ? "Lives in Temp but may hold files you want — review before deleting"
+                    : "Temporary file/folder",
             });
         }
     }

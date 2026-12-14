@@ -47,6 +47,17 @@ public sealed class SafeCaches
     }
 
     /// <summary>
+    /// True when the path matches a caution fragment. Besides <see cref="Classify"/>, the temp
+    /// scanner uses this to demote things that merely *live* in a temp root but are worth keeping
+    /// (NVIDIA's unsaved gameplay highlights) from permanent-delete Safe to opt-in Caution.
+    /// </summary>
+    public bool IsCautionPath(string fullPath)
+    {
+        var path = Normalize(fullPath);
+        return _cautionPathFragments.Any(f => path.Contains(f, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
     /// Classifies a cache-named folder. Precedence: caution name/path → always-safe name →
     /// anchored-safe context → caution fallback.
     /// </summary>
@@ -57,7 +68,7 @@ public sealed class SafeCaches
 
         if (_cautionNames.Contains(name))
             return RiskLevel.Caution;
-        if (_cautionPathFragments.Any(f => path.Contains(f, StringComparison.OrdinalIgnoreCase)))
+        if (IsCautionPath(fullPath))
             return RiskLevel.Caution;
 
         if (_alwaysSafeNames.Contains(name))
