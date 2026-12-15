@@ -144,8 +144,8 @@ public partial class RedirectPageViewModel : ViewModelBase
             long total = selected.Sum(c => c.SizeBytes);
             var request = new ConfirmRequest(
                 $"Redirect {selected.Count} folder(s) to {drive}:?", selected.Count, total,
-                $"Moved behind a junction — apps still find them at their original path.",
-                IsDestructive: false);
+                $"We move them behind a junction, so apps still find them at their original path.",
+                IsDestructive: false, ConfirmText: "Move folders");
             if (!await ConfirmAsync(request))
             {
                 StatusText = "Cancelled — nothing was moved.";
@@ -190,7 +190,7 @@ public partial class RedirectPageViewModel : ViewModelBase
                 }
 
                 StatusText = dryRun
-                    ? $"DRY RUN — would move {SizeFormatter.Format(moved)} from {ok} folder(s) to {drive}:. Nothing changed."
+                    ? $"Dry run: nothing changed. We would move {SizeFormatter.Format(moved)} from {ok} folder(s) to {drive}:."
                     : $"Redirected {ok} folder(s), {SizeFormatter.Format(moved)} moved to {drive}:." +
                       (failed > 0 ? $" {failed} failed — {lastMessage}" : "");
                 if (cts.Token.IsCancellationRequested)
@@ -227,8 +227,8 @@ public partial class RedirectPageViewModel : ViewModelBase
         {
             var request = new ConfirmRequest(
                 $"Undo redirect of {System.IO.Path.GetFileName(record.SourcePath)}?", 1, record.SizeBytes,
-                $"Removes the junction and moves the data back to {record.SourcePath}.",
-                IsDestructive: false);
+                $"We remove the junction and move the data back to {record.SourcePath}.",
+                IsDestructive: false, ConfirmText: "Move back");
             if (!await ConfirmAsync(request))
             {
                 StatusText = "Cancelled — the redirect is unchanged.";

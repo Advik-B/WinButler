@@ -117,7 +117,7 @@ public partial class MainWindowViewModel : ViewModelBase
         // scanning against it would offer everything (incl. credential-shaped paths) for deletion.
         // Construct NO scanners and surface a persistent error instead of scanning unsafely.
         DefinitionsError = Definitions.LoadFailed
-            ? "Rule definitions failed to load — cleaning is disabled to stay safe. See the log."
+            ? "We couldn't load the cleaning rules, so cleaning is off to keep your files safe. The details are in the log at %APPDATA%\\WinButler\\logs."
             : null;
 
         // One shared rule engine so the deny-list is enforced identically on every scanner.
@@ -328,7 +328,8 @@ public partial class MainWindowViewModel : ViewModelBase
             onConfirmed: () => { PendingConfirm = null; tcs.TrySetResult(true); },
             onCancelled: () => { PendingConfirm = null; tcs.TrySetResult(false); },
             detail: request.Detail,
-            isDestructive: request.IsDestructive);
+            isDestructive: request.IsDestructive,
+            confirmText: request.ConfirmText);
         return tcs.Task;
     }
 }

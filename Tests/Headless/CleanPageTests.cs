@@ -92,7 +92,7 @@ public sealed class CleanPageTests : MessengerIsolatedTest
         Assert.True(settings.IsDryRun);
         Assert.All(cleaner.Calls, c => Assert.True(c.DryRun));   // every call was a simulation
         Assert.Equal(2, cleaner.Calls.Count);
-        Assert.Contains("DRY RUN", vm.StatusText);
+        Assert.Contains("Dry run", vm.StatusText);
 
         // The run is still broadcast (tagged as a dry run) for the Session Activity feed.
         Assert.Single(received);

@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:WinButler.ViewModels"
              xmlns:models="using:WinButler.Models"
-             xmlns:i="https://github.com/projektanker/icons.avalonia"
+             xmlns:shared="using:WinButler.Views.Shared"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:wb="using:WinButler.Controls"
@@ -10,188 +11,117 @@
              x:Class="WinButler.Views.RedirectPageView"
              x:Name="Root"
              x:DataType="vm:RedirectPageViewModel"
-             wb:Responsive.NarrowUnder="880"
-             Background="{DynamicResource WbBgBrush}">
+             wb:Responsive.NarrowUnder="820">
 
-    <UserControl.Styles>
-        <!-- Header action controls dock right of the title when wide, restack below it when narrow.
-             Dock/margin/alignment MUST be style setters (not inline) so the .narrow rule can win. -->
-        <Style Selector="StackPanel.actions">
-            <Setter Property="(DockPanel.Dock)" Value="Right"/>
-        </Style>
-        <Style Selector=":is(UserControl).narrow StackPanel.actions">
-            <Setter Property="(DockPanel.Dock)" Value="Bottom"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Margin" Value="0,14,0,0"/>
-        </Style>
-    </UserControl.Styles>
+    <DockPanel Classes="page">
 
-    <DockPanel Margin="28,24">
-
-        <!-- Header -->
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
-            <StackPanel Classes="actions" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
-                <TextBlock Text="Move to drive:" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-                <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}"
-                          PlaceholderText="DRIVE" MinWidth="70"/>
-                <Button Content="REDIRECT SELECTED" Command="{Binding RedirectSelectedCommand}" Classes="primary"/>
-                <Button Content="CANCEL" Classes="ghost" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/>
+        <DockPanel Classes="page-header" DockPanel.Dock="Top">
+            <StackPanel Classes="actions">
+                <TextBlock Classes="body-small muted" Text="Move to" VerticalAlignment="Center"/>
+                <pm:Select ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}"
+                           PlaceholderText="Drive" MinWidth="88" VerticalAlignment="Center"
+                           AutomationProperties.Name="Target drive"/>
+                <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/>
+                <Button Classes="primary" pm:ButtonAssist.LeadingIcon="arrow-switch" Content="Move selected"
+                        Command="{Binding RedirectSelectedCommand}"/>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="SPACE · DIRECTORY JUNCTIONS" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbText2xs}" LetterSpacing="2"
-                           Foreground="{DynamicResource WbAccentBrush}" Margin="0,0,0,6"/>
-                <TextBlock Text="Redirect to another drive" FontFamily="{DynamicResource WbFontDot}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXl}" Foreground="{DynamicResource WbTextBrush}"/>
+            <StackPanel Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+                <TextBlock Classes="title-large" Text="Redirect to a drive"/>
+                <TextBlock Classes="body muted" TextWrapping="Wrap"
+                           Text="We copy each selected folder to &lt;drive&gt;:\_redirected, check the copy, then leave a directory junction behind so apps keep finding it. Undo moves it back."/>
             </StackPanel>
         </DockPanel>
 
         <!-- No eligible target drive (single-drive machine): redirect can't run. -->
-        <Border DockPanel.Dock="Top" IsVisible="{Binding !HasEligibleDrives}"
-                Background="{DynamicResource WbSurfaceInsetBrush}"
-                BorderBrush="{DynamicResource WbSignalWarnBrush}" BorderThickness="1"
-                CornerRadius="{StaticResource WbRadiusMd}" Padding="14" Margin="0,0,0,10">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <i:Icon Value="mdi-alert" FontSize="16" VerticalAlignment="Center"
-                        Foreground="{DynamicResource WbSignalWarnBrush}"/>
-                <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextSecondaryBrush}"
-                           Text="No second fixed NTFS drive found. Redirection needs another local drive to move folders onto — connect one to use this feature."/>
-            </StackPanel>
-        </Border>
+        <pm:Banner DockPanel.Dock="Top" Tone="attention" Margin="0,0,0,16"
+                   IsVisible="{Binding !HasEligibleDrives}"
+                   Title="No second drive found"
+                   Text="Redirecting needs another local NTFS drive to move folders onto. Connect one and scan again."/>
 
-        <Border DockPanel.Dock="Top" IsVisible="{Binding HasEligibleDrives}"
-                Background="{DynamicResource WbSurfaceInsetBrush}"
-                BorderBrush="{DynamicResource WbBorderBrush}" BorderThickness="1"
-                CornerRadius="{StaticResource WbRadiusMd}" Padding="14" Margin="0,0,0,10">
-            <StackPanel Spacing="3">
-                <TextBlock Text="How redirection works" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextBrush}"/>
-                <TextBlock TextWrapping="Wrap" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}"
-                           Foreground="{DynamicResource WbTextSecondaryBrush}"
-                           Text="Selected folders are copied to &lt;drive&gt;:\_redirected, verified, then replaced with a directory junction so apps keep working. Use Undo to move them back."/>
-            </StackPanel>
-        </Border>
+        <TextBlock DockPanel.Dock="Bottom" Classes="body-small muted" Margin="4,12,0,0" TextWrapping="Wrap"
+                   Text="{Binding StatusText}"/>
 
-        <!-- Status -->
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,12,0,0"
-                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                   Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-
-        <ScrollViewer>
-            <StackPanel Spacing="18">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="{StaticResource PmStackGapSpacious}" Margin="0,0,0,4">
 
                 <!-- Candidates -->
-                <StackPanel Spacing="8">
-                    <TextBlock Text="RELOCATABLE FOLDERS" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                               FontSize="{StaticResource WbText2xs}" LetterSpacing="1.5"
-                               Foreground="{DynamicResource WbTextMutedBrush}"/>
-                    <Border BorderBrush="{DynamicResource WbBorderBrush}" BorderThickness="1"
-                            CornerRadius="{StaticResource WbRadiusMd}" Background="{DynamicResource WbSurfaceBrush}"
-                            ClipToBounds="True">
-                        <Panel>
-                        <!-- Empty states: scanning spinner, first-visit prompt, or nothing-found. -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MinHeight="120"
-                                    IsVisible="{Binding !HasCandidates}">
-                            <StackPanel Spacing="14" VerticalAlignment="Center" IsVisible="{Binding IsBusy}">
-                                <ProgressBar IsIndeterminate="True" Width="180" HorizontalAlignment="Center"/>
-                                <TextBlock Text="SCANNING…" HorizontalAlignment="Center" LetterSpacing="2"
-                                           FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="14" VerticalAlignment="Center" IsVisible="{Binding !IsBusy}">
-                                <StackPanel Spacing="14" IsVisible="{Binding !HasScanned}">
-                                    <TextBlock Text="NO DATA — RUN A SCAN TO FIND RELOCATABLE FOLDERS" HorizontalAlignment="Center" LetterSpacing="2"
-                                               FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                               FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                                    <Button Content="SCAN" Classes="primary" HorizontalAlignment="Center"
-                                            Command="{Binding ScanCommand}"/>
-                                </StackPanel>
-                                <TextBlock Text="NOTHING FOUND — NO KNOWN FOLDERS TO RELOCATE" HorizontalAlignment="Center" LetterSpacing="2"
-                                           IsVisible="{Binding HasScanned}"
-                                           FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                            </StackPanel>
-                        </StackPanel>
+                <ContentControl Classes="box">
+                    <Panel>
+                        <shared:EmptyStateView IsVisible="{Binding !HasCandidates}" MinHeight="180"
+                                               IsBusy="{Binding IsBusy}" HasScanned="{Binding HasScanned}"
+                                               Command="{Binding ScanCommand}" IconName="arrow-switch"
+                                               PromptTitle="Find folders to move"
+                                               PromptText="Scan for large tool and cache folders that can live on another drive."
+                                               EmptyTitle="Nothing to move"
+                                               EmptyText="We didn't find any known folders worth relocating."/>
 
-                        <ItemsControl ItemsSource="{Binding Candidates}" IsVisible="{Binding HasCandidates}">
+                        <DockPanel IsVisible="{Binding HasCandidates}">
+                            <Border DockPanel.Dock="Top" Classes="box-header">
+                                <TextBlock Classes="body-small strong" Text="Folders you can move" VerticalAlignment="Center"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Candidates}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RedirectCandidateViewModel">
+                                        <Border Classes="row">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{StaticResource PmStackGapNormal}">
+                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
+                                                          IsEnabled="{Binding CanRedirect}" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{Binding DisplayName}"/>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                    <TextBlock Classes="body strong" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Classes="mono small muted" Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"
+                                                               ToolTip.Tip="{Binding SourcePath}"/>
+                                                    <TextBlock Classes="body-small muted" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <pm:Label Grid.Column="2" VerticalAlignment="Center" Text="{Binding Category}"/>
+                                                <TextBlock Grid.Column="3" Classes="body strong" Text="{Binding SizeText}"
+                                                           FontFamily="{StaticResource PmFontNumeric}"
+                                                           VerticalAlignment="Center" MinWidth="80" TextAlignment="Right"/>
+                                                <!-- Inline undo for a folder that is already a junction. -->
+                                                <Button Grid.Column="4" Classes="small" Content="Undo" VerticalAlignment="Center"
+                                                        pm:ButtonAssist.LeadingIcon="undo"
+                                                        IsVisible="{Binding IsAlreadyRedirected}"
+                                                        Command="{Binding #Root.((vm:RedirectPageViewModel)DataContext).UndoCandidateCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Panel>
+                </ContentControl>
+
+                <!-- Active redirects -->
+                <StackPanel IsVisible="{Binding HasActiveRedirects}">
+                    <TextBlock Classes="section" Text="Redirected folders"/>
+                    <ContentControl Classes="box">
+                        <ItemsControl ItemsSource="{Binding ActiveRedirects}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:RedirectCandidateViewModel">
-                                    <Border BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="0,0,0,1" Padding="16,12">
-                                        <Border.Styles>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="Background" Value="{DynamicResource WbSurface2Brush}"/>
-                                            </Style>
-                                        </Border.Styles>
-                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="14">
-                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
-                                                      IsEnabled="{Binding CanRedirect}" VerticalAlignment="Center"/>
+                                <DataTemplate x:DataType="models:RedirectRecord">
+                                    <Border Classes="row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource PmStackGapNormal}">
+                                            <pm:Icon Grid.Column="0" IconName="file-directory" VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource PmFgColorMuted}"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                <StackPanel Orientation="Horizontal" Spacing="9">
-                                                    <TextBlock Text="{Binding DisplayName}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                               FontSize="{StaticResource WbTextSm}" Foreground="{DynamicResource WbTextBrush}"
-                                                               TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding SourcePath}" FontFamily="{DynamicResource WbFontReadout}"
-                                                               FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"
+                                                <TextBlock Classes="mono" Text="{Binding SourcePath}" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <pm:Icon IconName="arrow-right" Foreground="{DynamicResource PmFgColorMuted}"
+                                                             VerticalAlignment="Center"/>
+                                                    <TextBlock Classes="mono small muted" Text="{Binding TargetPath}"
                                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding StatusText}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
                                             </StackPanel>
-                                            <Border Grid.Column="2" VerticalAlignment="Center" Background="{DynamicResource WbSurfaceInsetBrush}"
-                                                    CornerRadius="{StaticResource WbRadiusPill}" Padding="9,3">
-                                                <TextBlock Text="{Binding Category}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-                                            </Border>
-                                            <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontFamily="{DynamicResource WbFontReadout}"
-                                                       VerticalAlignment="Center" MinWidth="70" TextAlignment="Right"
-                                                       Foreground="{DynamicResource WbTextBrush}"/>
-                                            <!-- Inline undo for a folder detected as already redirected (junction). -->
-                                            <Button Grid.Column="4" Content="UNDO" Classes="ghost" VerticalAlignment="Center"
-                                                    IsVisible="{Binding IsAlreadyRedirected}"
-                                                    Command="{Binding #Root.((vm:RedirectPageViewModel)DataContext).UndoCandidateCommand}"
+                                            <Button Grid.Column="2" Classes="small" Content="Move back" VerticalAlignment="Center"
+                                                    pm:ButtonAssist.LeadingIcon="undo"
+                                                    Command="{Binding #Root.((vm:RedirectPageViewModel)DataContext).UndoCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        </Panel>
-                    </Border>
-                </StackPanel>
-
-                <!-- Active redirects -->
-                <StackPanel Spacing="8" IsVisible="{Binding HasActiveRedirects}">
-                    <TextBlock Text="ACTIVE JUNCTIONS" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                               FontSize="{StaticResource WbText2xs}" LetterSpacing="1.5"
-                               Foreground="{DynamicResource WbTextMutedBrush}"/>
-                    <ItemsControl ItemsSource="{Binding ActiveRedirects}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:RedirectRecord">
-                                <Border BorderBrush="{DynamicResource WbAccentTintBrush}" BorderThickness="1"
-                                        Background="{DynamicResource WbAccentTintBrush}"
-                                        CornerRadius="{StaticResource WbRadiusSm}" Padding="14,10" Margin="0,0,0,8">
-                                    <Border.Styles>
-                                        <Style Selector="Border:pointerover">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource WbAccentBrush}"/>
-                                        </Style>
-                                    </Border.Styles>
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding SourcePath}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                       FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextBrush}"/>
-                                            <TextBlock Text="{Binding TargetPath}" FontFamily="{DynamicResource WbFontReadout}"
-                                                       FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbAccentBrush}"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="UNDO" Classes="ghost"
-                                                Command="{Binding #Root.((vm:RedirectPageViewModel)DataContext).UndoCommand}"
-                                                CommandParameter="{Binding}"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    </ContentControl>
                 </StackPanel>
 
             </StackPanel>

@@ -1,35 +1,33 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:i="https://github.com/projektanker/icons.avalonia"
-             mc:Ignorable="d" d:DesignWidth="220" d:DesignHeight="150"
+             mc:Ignorable="d" d:DesignWidth="260" d:DesignHeight="170"
              x:Class="WinButler.Views.Shared.CategoryCardView"
              x:Name="Root">
 
-    <Button Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-            Padding="15,14" CornerRadius="{StaticResource WbRadiusMd}"
-            Command="{Binding ClickCommand, ElementName=Root}">
+    <!-- A dashboard cleaner card: a pressable Purrimer Card (lifts on hover) with the cleaner's
+         Octicon, its name, what it found as a stat, and its share of the biggest cleaner. -->
+    <pm:Card x:Name="Card" IsInteractive="True" Padding="16" Click="OnCardClick"
+             AutomationProperties.Name="{Binding Title, ElementName=Root}">
         <StackPanel Spacing="12">
-            <Grid ColumnDefinitions="Auto,*">
-                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="{StaticResource WbRadiusXs}"
-                        Background="{DynamicResource WbSurfaceInsetBrush}">
-                    <i:Icon Value="{Binding IconGlyph, ElementName=Root}" HorizontalAlignment="Center"
-                            VerticalAlignment="Center" FontSize="17" Foreground="{DynamicResource WbTextSecondaryBrush}"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Classes="icon-well">
+                    <pm:Icon IconName="{Binding IconName, ElementName=Root}"/>
                 </Border>
+                <TextBlock Grid.Column="1" Classes="title-small" VerticalAlignment="Center"
+                           Text="{Binding Title, ElementName=Root}" TextTrimming="CharacterEllipsis"/>
+                <pm:Icon Grid.Column="2" IconName="chevron-right" VerticalAlignment="Center"
+                         Foreground="{DynamicResource PmFgColorMuted}"/>
             </Grid>
-            <StackPanel Spacing="3">
-                <TextBlock Text="{Binding Title, ElementName=Root}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextSecondaryBrush}"
-                           TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{Binding SizeText, ElementName=Root}" FontFamily="{DynamicResource WbFontReadout}"
-                           FontWeight="Bold" FontSize="{StaticResource WbTextLg}" Foreground="{DynamicResource WbTextBrush}"/>
-                <TextBlock Text="{Binding CountText, ElementName=Root}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
+            <StackPanel Spacing="0">
+                <TextBlock Classes="stat-small" Text="{Binding SizeText, ElementName=Root}"/>
+                <TextBlock Classes="caption" Text="{Binding CountText, ElementName=Root}"/>
             </StackPanel>
-            <ProgressBar Height="4" Minimum="0" Maximum="100"
+            <ProgressBar Height="4" CornerRadius="2" Minimum="0" Maximum="100"
                          Value="{Binding BarPercent, ElementName=Root}"/>
         </StackPanel>
-    </Button>
+    </pm:Card>
 
 </UserControl>

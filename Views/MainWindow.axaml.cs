@@ -11,10 +11,65 @@ public partial class MainWindow : Window
 {
     private TaskbarProgress? _taskbar;
 
+    private MainWindowViewModel? _vm;
+
     public MainWindow()
     {
         InitializeComponent();
         Opened += OnOpened;
+    }
+
+    /// <summary>The toast and confirm slots are Purrimer overlays with their own enter/exit
+    /// choreography. We open and close them here, from the VM's <c>CurrentToast</c> and
+    /// <c>PendingConfirm</c>, and only replace their content when a new one arrives, so the
+    /// outgoing message or dialog stays bound while it animates away.</summary>
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (_vm is not null)
+            _vm.PropertyChanged -= OnOverlayStateChanged;
+        _vm = DataContext as MainWindowViewModel;
+        if (_vm is null)
+            return;
+        _vm.PropertyChanged += OnOverlayStateChanged;
+        SyncToast(_vm);
+        SyncConfirm(_vm);
+    }
+
+    private void OnOverlayStateChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not MainWindowViewModel vm)
+            return;
+        if (e.PropertyName == nameof(MainWindowViewModel.CurrentToast))
+            Dispatcher.UIThread.Post(() => SyncToast(vm));
+        else if (e.PropertyName == nameof(MainWindowViewModel.PendingConfirm))
+            Dispatcher.UIThread.Post(() => SyncConfirm(vm));
+    }
+
+    private void SyncToast(MainWindowViewModel vm)
+    {
+        if (vm.CurrentToast is { } toast)
+        {
+            Toast.Message = toast.Message;
+            Toast.IsOpen = true;
+        }
+        else
+        {
+            Toast.IsOpen = false;
+        }
+    }
+
+    private void SyncConfirm(MainWindowViewModel vm)
+    {
+        if (vm.PendingConfirm is { } confirm)
+        {
+            Confirm.DataContext = confirm;
+            Confirm.IsOpen = true;
+        }
+        else
+        {
+            Confirm.IsOpen = false;
+        }
     }
 
     /// <summary>Scan-by-default: kick off the full sweep once, on first paint, so the dashboard

@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="220"
+             x:Class="WinButler.Views.Shared.EmptyStateView"
+             x:Name="Root"
+             HorizontalAlignment="Center" VerticalAlignment="Center">
+
+    <!-- Purrimer empty state: a 24px Octicon, a title-small line, one muted sentence and, when
+         there's something to do, a primary button. Three moods: scanning, never scanned, and
+         scanned with nothing found. -->
+    <Panel MaxWidth="400" Margin="24">
+        <StackPanel Spacing="{StaticResource PmStackGapNormal}" HorizontalAlignment="Center"
+                    IsVisible="{Binding IsBusy, ElementName=Root}">
+            <ProgressBar IsIndeterminate="True" Width="200" HorizontalAlignment="Center"/>
+            <TextBlock Classes="body muted" Text="Scanning…" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Spacing="{StaticResource PmStackGapCondensed}" HorizontalAlignment="Center"
+                    IsVisible="{Binding ShowPrompt, ElementName=Root}">
+            <pm:Icon IconName="{Binding IconName, ElementName=Root}" Size="24" HorizontalAlignment="Center"
+                     Foreground="{DynamicResource PmFgColorMuted}" Margin="0,0,0,4"/>
+            <TextBlock Classes="title-small" Text="{Binding PromptTitle, ElementName=Root}"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock Classes="body muted" Text="{Binding PromptText, ElementName=Root}"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+            <Button Classes="primary" HorizontalAlignment="Center" Margin="0,8,0,0"
+                    pm:ButtonAssist.LeadingIcon="search" Content="{Binding ActionText, ElementName=Root}"
+                    Command="{Binding Command, ElementName=Root}"
+                    IsVisible="{Binding Command, ElementName=Root, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        </StackPanel>
+
+        <StackPanel Spacing="{StaticResource PmStackGapCondensed}" HorizontalAlignment="Center"
+                    IsVisible="{Binding ShowEmpty, ElementName=Root}">
+            <pm:Icon IconName="check-circle" Size="24" HorizontalAlignment="Center"
+                     Foreground="{DynamicResource PmFgColorSuccess}" Margin="0,0,0,4"/>
+            <TextBlock Classes="title-small" Text="{Binding EmptyTitle, ElementName=Root}"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock Classes="body muted" Text="{Binding EmptyText, ElementName=Root}"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding EmptyText, ElementName=Root, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        </StackPanel>
+    </Panel>
+
+</UserControl>

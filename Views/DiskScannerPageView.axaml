@@ -4,165 +4,167 @@
              xmlns:mft="using:WinButler.Services.Mft"
              xmlns:controls="using:WinButler.Controls"
              xmlns:conv="using:WinButler.Converters"
+             xmlns:shared="using:WinButler.Views.Shared"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="660"
+             mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="680"
              x:Class="WinButler.Views.DiskScannerPageView"
              x:Name="Root"
              x:DataType="vm:DiskScannerPageViewModel"
-             controls:Responsive.NarrowUnder="880"
-             Background="{DynamicResource WbBgBrush}">
+             controls:Responsive.NarrowUnder="880">
 
-    <DockPanel Margin="24,20">
+    <UserControl.Styles>
+        <!-- Column header cells. -->
+        <Style Selector="TextBlock.col">
+            <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+            <Setter Property="FontSize" Value="{StaticResource PmTextBodySmallFontSize}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PmFgColorMuted}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <!-- Row readouts: tabular figures. -->
+        <Style Selector="TextBlock.num">
+            <Setter Property="FontFamily" Value="{StaticResource PmFontMono}"/>
+            <Setter Property="FontSize" Value="{StaticResource PmTextBodySmallFontSize}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PmFgColorMuted}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
 
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-            <TextBlock Text="EXPLORER · MFT SCAN" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                       FontSize="{StaticResource WbText2xs}" LetterSpacing="2"
-                       Foreground="{DynamicResource WbAccentBrush}" Margin="0,0,0,6"/>
-            <TextBlock Text="Disk Explorer" FontFamily="{DynamicResource WbFontDot}" FontWeight="Bold"
-                       FontSize="{StaticResource WbTextXl}" Foreground="{DynamicResource WbTextBrush}" Margin="0,0,0,12"/>
+    <DockPanel Classes="page" MaxWidth="1240">
 
-            <!-- Action bar — WrapPanel so the controls wrap to a second line instead of clipping when
-                 narrow (Avalonia WrapPanel has no Spacing, so gaps come from per-child margins). -->
-            <WrapPanel>
-                <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}"
-                          PlaceholderText="SELECT DRIVE" MinWidth="220" Margin="0,0,10,10">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="mft:ScanDrive">
-                            <TextBlock Text="{Binding DisplayName}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <Button Content="SCAN" Command="{Binding ScanCommand}" Classes="primary" Margin="0,0,10,10"/>
-                <Button Content="CHOOSE FOLDER…" Click="OnChooseFolder" Classes="secondary" Margin="0,0,10,10"
-                        ToolTip.Tip="Scan a single folder instead of a whole drive"/>
-                <TextBlock Text="Sort:" VerticalAlignment="Center" Margin="0,0,10,10" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-                <ComboBox ItemsSource="{Binding SortModes}" SelectedItem="{Binding SelectedSort}" MinWidth="100" Margin="0,0,10,10"/>
-                <Button Content="CANCEL" Classes="ghost" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" Margin="0,0,10,10"/>
-            </WrapPanel>
-        </StackPanel>
+        <DockPanel Classes="page-header" DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+                <TextBlock Classes="title-large" Text="Disk explorer"/>
+                <TextBlock Classes="body muted" TextWrapping="Wrap"
+                           Text="See where your space went. We read the drive's file table directly, so even big drives take seconds."/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Toolbar. WrapPanel so controls wrap rather than clip when narrow (it has no Spacing,
+             so gaps come from per-child margins). -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <pm:Select ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}"
+                       PlaceholderText="Choose a drive" MinWidth="220" Margin="0,0,8,8"
+                       AutomationProperties.Name="Drive">
+                <pm:Select.ItemTemplate>
+                    <DataTemplate x:DataType="mft:ScanDrive">
+                        <TextBlock Text="{Binding DisplayName}"/>
+                    </DataTemplate>
+                </pm:Select.ItemTemplate>
+            </pm:Select>
+            <Button Classes="primary" pm:ButtonAssist.LeadingIcon="search" Content="Scan"
+                    Command="{Binding ScanCommand}" Margin="0,0,8,8"/>
+            <Button pm:ButtonAssist.LeadingIcon="file-directory" Content="Choose folder…" Click="OnChooseFolder"
+                    Margin="0,0,8,8" ToolTip.Tip="Scan one folder instead of a whole drive"/>
+            <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" Margin="0,0,16,8"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                <TextBlock Classes="body-small muted" Text="Sort by" VerticalAlignment="Center"/>
+                <pm:Select ItemsSource="{Binding SortModes}" SelectedItem="{Binding SelectedSort}" MinWidth="120"
+                           AutomationProperties.Name="Sort by"/>
+            </StackPanel>
+        </WrapPanel>
 
         <!-- Summary -->
-        <TextBlock DockPanel.Dock="Top" Text="{Binding SummaryText}" Margin="0,0,0,10"
-                   FontFamily="{DynamicResource WbFontReadout}" FontSize="{StaticResource WbTextXs}"
-                   Foreground="{DynamicResource WbTextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock DockPanel.Dock="Top" Classes="mono small muted" Text="{Binding SummaryText}" Margin="4,0,0,8"
+                   TextTrimming="CharacterEllipsis"
+                   IsVisible="{Binding SummaryText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-        <!-- Status -->
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,10,0,0"
-                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                   Foreground="{DynamicResource WbTextTertiaryBrush}"/>
+        <TextBlock DockPanel.Dock="Bottom" Classes="body-small muted" Margin="4,12,0,0" TextWrapping="Wrap"
+                   Text="{Binding StatusText}"/>
 
-        <!-- Padding: 8 left matches the row ListBoxItem padding; the extra 10 on the right
-             compensates for the list's always-reserved vertical scrollbar gutter. -->
-        <Border DockPanel.Dock="Top" Padding="8,0,18,0"
-                Background="{DynamicResource WbSurface2Brush}"
-                BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="1,1,1,0"
-                CornerRadius="8,8,0,0"
-                IsVisible="{Binding !!Rows.Count}">
-            <!-- Cols 3-5 (ALLOCATED/FILES/FOLDERS) are Auto and collapse when narrow: the cells set a
-                 fixed Width (so header + rows stay aligned) and hide together via Responsive.IsNarrow. -->
-            <Grid ColumnDefinitions="*,110,150,Auto,Auto,Auto,150" Height="34">
-                <TextBlock Grid.Column="0" Text="NAME" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                <TextBlock Grid.Column="1" Text="SIZE" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                <TextBlock Grid.Column="2" Text="% OF PARENT" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                <TextBlock Grid.Column="3" Text="ALLOCATED" Width="110" TextAlignment="Right" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"
-                           IsVisible="{Binding #Root.(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
-                <TextBlock Grid.Column="4" Text="FILES" Width="80" TextAlignment="Right" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"
-                           IsVisible="{Binding #Root.(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
-                <TextBlock Grid.Column="5" Text="FOLDERS" Width="80" TextAlignment="Right" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"
-                           IsVisible="{Binding #Root.(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
-                <TextBlock Grid.Column="6" Text="MODIFIED" VerticalAlignment="Center" Margin="8,0,0,0" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbText2xs}" LetterSpacing="1" Foreground="{DynamicResource WbTextMutedBrush}"/>
-            </Grid>
-        </Border>
+        <Panel>
+            <!-- Tree list above, treemap below, resizable splitter between. -->
+            <Grid RowDefinitions="*,12,280" IsVisible="{Binding !!Rows.Count}">
 
-        <!-- Tree list on top, treemap below, resizable splitter between -->
-        <Grid RowDefinitions="*,6,260">
-
-            <Border Grid.Row="0" Background="{DynamicResource WbSurfaceBrush}"
-                    BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="1,0,1,1">
-                <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
-                         Background="Transparent"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Visible">
-                    <ListBox.Styles>
-                        <Style Selector="ListBoxItem">
-                            <Setter Property="Padding" Value="8,0"/>
-                            <Setter Property="MinHeight" Value="28"/>
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        </Style>
-                    </ListBox.Styles>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:DiskRowViewModel">
-                            <Grid ColumnDefinitions="*,110,150,Auto,Auto,Auto,150" Height="26">
-                                <!-- Name: indent + disclosure triangle + label -->
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="{Binding Indent}" VerticalAlignment="Center">
-                                    <Button Content="{Binding ExpanderGlyph}" Command="{Binding ToggleCommand}"
-                                            IsVisible="{Binding HasChildren}" Classes="ghost"
-                                            Width="20" Height="20" Padding="0" FontSize="11"
-                                            AutomationProperties.Name="Toggle folder"
-                                            ToolTip.Tip="Expand / collapse"/>
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
-                                               FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                                               Foreground="{DynamicResource WbTextBrush}" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-
-                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" HorizontalAlignment="Right"
-                                           VerticalAlignment="Center" Margin="0,0,8,0" FontFamily="{DynamicResource WbFontReadout}"
-                                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextSecondaryBrush}"/>
-
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="6,0" Spacing="2">
-                                    <TextBlock Text="{Binding PercentText}" FontFamily="{DynamicResource WbFontReadout}"
-                                               FontSize="{StaticResource WbText2xs}" HorizontalAlignment="Center"
-                                               Foreground="{DynamicResource WbTextMutedBrush}"/>
-                                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding PercentValue}" Height="6"/>
-                                </StackPanel>
-
-                                <TextBlock Grid.Column="3" Text="{Binding AllocText}" Width="102" TextAlignment="Right"
-                                           VerticalAlignment="Center" Margin="0,0,8,0" FontFamily="{DynamicResource WbFontReadout}"
-                                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"
-                                           IsVisible="{Binding $parent[UserControl].(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
-                                <TextBlock Grid.Column="4" Text="{Binding FilesText}" Width="72" TextAlignment="Right"
-                                           VerticalAlignment="Center" Margin="0,0,8,0" FontFamily="{DynamicResource WbFontReadout}"
-                                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"
-                                           IsVisible="{Binding $parent[UserControl].(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
-                                <TextBlock Grid.Column="5" Text="{Binding FoldersText}" Width="72" TextAlignment="Right"
-                                           VerticalAlignment="Center" Margin="0,0,8,0" FontFamily="{DynamicResource WbFontReadout}"
-                                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"
-                                           IsVisible="{Binding $parent[UserControl].(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
-                                <TextBlock Grid.Column="6" Text="{Binding ModifiedText}" VerticalAlignment="Center"
-                                           Margin="8,0,0,0" FontFamily="{DynamicResource WbFontReadout}"
-                                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
+                <ContentControl Grid.Row="0" Classes="box">
+                    <DockPanel>
+                        <!-- Column headers. Padding: 16 left matches the row content (4 item
+                             margin + 12 item padding); the right side clears the scrollbar gutter. -->
+                        <Border DockPanel.Dock="Top" Classes="box-header" Padding="16,0,28,0" MinHeight="36">
+                            <!-- Allocated / Files / Folders are Auto and collapse when narrow: the
+                                 cells set a fixed Width so header and rows stay aligned. -->
+                            <Grid ColumnDefinitions="*,100,140,Auto,Auto,Auto,140">
+                                <TextBlock Grid.Column="0" Classes="col" Text="Name"/>
+                                <TextBlock Grid.Column="1" Classes="col" Text="Size" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="2" Classes="col" Text="Of parent" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Classes="col" Text="Allocated" Width="100" TextAlignment="Right"
+                                           IsVisible="{Binding #Root.(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
+                                <TextBlock Grid.Column="4" Classes="col" Text="Files" Width="80" TextAlignment="Right"
+                                           IsVisible="{Binding #Root.(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
+                                <TextBlock Grid.Column="5" Classes="col" Text="Folders" Width="80" TextAlignment="Right"
+                                           IsVisible="{Binding #Root.(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
+                                <TextBlock Grid.Column="6" Classes="col" Text="Modified" Margin="16,0,0,0"/>
                             </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </Border>
+                        </Border>
 
-            <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"
-                          Background="{DynamicResource WbBorderBrush}"/>
+                        <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Padding="0,4"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Visible">
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="MinHeight" Value="30"/>
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DiskRowViewModel">
+                                    <Grid ColumnDefinitions="*,100,140,Auto,Auto,Auto,140" Height="30">
+                                        <!-- Name: indent, disclosure chevron, folder/file icon, label. -->
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4"
+                                                    Margin="{Binding Indent}" VerticalAlignment="Center">
+                                            <Panel Width="24" Height="24">
+                                                <pm:IconButton Classes="invisible small" Width="24" Height="24" IconName="{Binding ExpanderIcon}"
+                                                               Command="{Binding ToggleCommand}" IsVisible="{Binding HasChildren}"
+                                                               Label="Expand or collapse"/>
+                                            </Panel>
+                                            <pm:Icon IconName="file-directory" VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource PmFgColorMuted}" IsVisible="{Binding IsDirectory}"/>
+                                            <pm:Icon IconName="file" VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource PmFgColorMuted}" IsVisible="{Binding !IsDirectory}"/>
+                                            <TextBlock Classes="body" Text="{Binding Name}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" Margin="2,0,0,0"/>
+                                        </StackPanel>
 
-            <Border Grid.Row="2" Background="{DynamicResource WbSurfaceBrush}"
-                    BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="1"
-                    CornerRadius="{StaticResource WbRadiusSm}" ClipToBounds="True">
-                <controls:TreemapControl x:Name="Treemap" Root="{Binding SelectedNode}"/>
-            </Border>
+                                        <TextBlock Grid.Column="1" Classes="num" Text="{Binding SizeText}" HorizontalAlignment="Right"
+                                                   Margin="0,0,8,0" Foreground="{DynamicResource PmFgColorDefault}"/>
 
-            <!-- Empty states over the whole tree+treemap area: scanning spinner or first-visit prompt. -->
-            <StackPanel Grid.Row="0" Grid.RowSpan="3" VerticalAlignment="Center" HorizontalAlignment="Center"
-                        Spacing="14" IsVisible="{Binding !Rows.Count}">
-                <StackPanel Spacing="14" IsVisible="{Binding IsBusy}">
-                    <ProgressBar IsIndeterminate="True" Width="180" HorizontalAlignment="Center"/>
-                    <TextBlock Text="SCANNING…" HorizontalAlignment="Center" LetterSpacing="2"
-                               FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                               FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-                </StackPanel>
-                <TextBlock Text="NO DATA — PICK A DRIVE AND SCAN" HorizontalAlignment="Center" LetterSpacing="2"
-                           IsVisible="{Binding !IsBusy}"
-                           FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-            </StackPanel>
-        </Grid>
+                                        <Grid Grid.Column="2" ColumnDefinitions="*,48" ColumnSpacing="6" Margin="8,0" VerticalAlignment="Center">
+                                            <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding PercentValue}"
+                                                         Height="6" CornerRadius="3" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Classes="num" Text="{Binding PercentText}" TextAlignment="Right"/>
+                                        </Grid>
+
+                                        <TextBlock Grid.Column="3" Classes="num" Text="{Binding AllocText}" Width="100" TextAlignment="Right"
+                                                   IsVisible="{Binding $parent[UserControl].(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
+                                        <TextBlock Grid.Column="4" Classes="num" Text="{Binding FilesText}" Width="80" TextAlignment="Right"
+                                                   IsVisible="{Binding $parent[UserControl].(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
+                                        <TextBlock Grid.Column="5" Classes="num" Text="{Binding FoldersText}" Width="80" TextAlignment="Right"
+                                                   IsVisible="{Binding $parent[UserControl].(controls:Responsive.IsNarrow), Converter={x:Static conv:InverseBoolConverter.Instance}}"/>
+                                        <TextBlock Grid.Column="6" Classes="num" Text="{Binding ModifiedText}" Margin="16,0,0,0"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </ContentControl>
+
+                <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"/>
+
+                <ContentControl Grid.Row="2" Classes="box">
+                    <controls:TreemapControl x:Name="Treemap" Root="{Binding SelectedNode}"
+                                             AutomationProperties.Name="Treemap of the selected folder"/>
+                </ContentControl>
+            </Grid>
+
+            <!-- Before the first scan: scanning or the prompt, in an empty box. -->
+            <ContentControl Classes="box" IsVisible="{Binding !Rows.Count}">
+                <shared:EmptyStateView IsBusy="{Binding IsBusy}" HasScanned="False"
+                                       Command="{Binding ScanCommand}" IconName="database"
+                                       PromptTitle="Pick a drive or a folder"
+                                       PromptText="Choose a drive above and scan it, or choose a single folder."/>
+            </ContentControl>
+        </Panel>
 
     </DockPanel>
 </UserControl>

@@ -70,18 +70,20 @@ folder of `vpk pack` output and install from there.
 ## Project layout
 
 ```
-Assets/Fonts/      Embedded fonts for the custom theme
+Assets/            App icon
 Controls/          Custom-drawn controls (TreemapControl for Disk Explorer)
 Converters/        XAML value converters
 Data/definitions/  Per-domain JSON rule files — the single source of truth for all rules
 Models/            Plain data types
 Services/          Scanners, RedirectionService, the MFT parser (Services/Mft/), Steam,
                    Privacy, SystemActionRunner, ThemeService, Log, SettingsStore
-Themes/            "Duly Doted" theme: tokens, effects, per-control ControlThemes
+Purrimer/          Purrimer design system for Avalonia (generated; see below)
+Themes/            WinButler.axaml: app-only styles built from Purrimer tokens
 ViewModels/        One per screen/component
 Views/             One .axaml per ViewModel, plus Views/Shared and Views/Shell
 Tests/             xUnit project (separate csproj, excluded from the app build)
 tools/ui-harness/  PowerShell UI capture/automation scripts
+tools/purrimer/    regen.ps1: regenerates Purrimer/ from purrimer-build
 ```
 
 **View resolution is by name convention**: `FooPageViewModel` →
@@ -93,9 +95,22 @@ every feature (cleaners' size numbers, redirect sizing, Dashboard, Disk Explorer
 from that shared `DiskNode` tree. Don't add a feature that does its own recursive walk
 of a whole drive.
 
-**Theming** is a fully custom theme ("Duly Doted"), not a stock control library — the
-per-control `ControlTheme`s in `Themes/` sit on top of base Avalonia `FluentTheme`
-primitives. Screens bind colors via `DynamicResource` tokens.
+**Theming** uses the [Purrimer](https://github.com/Advik-B/purrimer-build) design system in
+its Blanc (light) and Noir (dark) themes, following the Windows app theme. Everything under
+`Purrimer/` is **generated** by purrimer-build (tokens, Octicons, control themes, `pm:` controls,
+static fonts) and must not be edited by hand; after a token or template change, regenerate it:
+
+```powershell
+pwsh tools/purrimer/regen.ps1                     # expects ../purrimer-build
+pwsh tools/purrimer/regen.ps1 -BuildRepo <path>
+```
+
+App-specific styles live in `Themes/WinButler.axaml` and use only `Pm*` tokens through
+`DynamicResource`. Copy is sentence case (no ALL CAPS); status pairs an Octicon with a word.
+To check a screen in the other theme without changing Windows settings, launch with
+`WINBUTLER_THEME=blanc` or `noir`. The variable doesn't survive UAC elevation, so for a quick
+visual pass set `__COMPAT_LAYER=RunAsInvoker` as well. That runs the app unelevated: pages render
+and UI Automation can reach the window, but the MFT read and junctions need the elevated run.
 
 ## The rules engine
 

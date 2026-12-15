@@ -3,18 +3,16 @@
         xmlns:vm="using:WinButler.ViewModels"
         xmlns:shell="using:WinButler.Views.Shell"
         xmlns:shared="using:WinButler.Views.Shared"
-        xmlns:conv="using:Avalonia.Data.Converters"
+        xmlns:pm="clr-namespace:WinButler.Purrimer"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:i="https://github.com/projektanker/icons.avalonia"
-        mc:Ignorable="d" d:DesignWidth="1180" d:DesignHeight="760"
+        mc:Ignorable="d" d:DesignWidth="1240" d:DesignHeight="800"
         x:Class="WinButler.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/winbutler.ico"
-        Width="1180" Height="760"
-        MinWidth="840" MinHeight="560"
-        Background="{DynamicResource WbBgBrush}"
-        Title="WinButler — Disk Cleaner">
+        Width="1240" Height="800"
+        MinWidth="960" MinHeight="600"
+        Title="WinButler">
 
     <Design.DataContext>
         <vm:MainWindowViewModel/>
@@ -23,85 +21,47 @@
     <Panel>
         <DockPanel>
 
-            <!-- Menu strip + toolbar removed: the main actions (RE-SCAN, dry-run) now live in
-                 the status bar below; navigation lives in the sidebar. -->
-
-            <!-- DEFINITIONS-ERROR BANNER (fail-closed: cleaning disabled) -->
-            <Border DockPanel.Dock="Top" IsVisible="{Binding HasDefinitionsError}"
-                    Background="{DynamicResource WbSignalLiveBrush}" Padding="16,8">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <i:Icon Value="mdi-alert" FontSize="15" VerticalAlignment="Center"
-                            Foreground="{DynamicResource WbWhiteBrush}"/>
-                    <TextBlock Text="{Binding DefinitionsError}" VerticalAlignment="Center"
-                               FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                               FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbWhiteBrush}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- STATUS BAR — now the app's action bar: RE-SCAN + dry-run on the left, the shell
-                 progress bar (MFT parse / delete) in the center, version on the right. -->
-            <Border DockPanel.Dock="Bottom" Height="44"
-                    Background="{DynamicResource WbSurface2Brush}"
-                    BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="0,1,0,0">
-                <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <Button Classes="secondary" Command="{Binding RescanAllCommand}"
-                                ToolTip.Tip="Re-run every page's scan">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <i:Icon Value="mdi-refresh" FontSize="15" VerticalAlignment="Center"/>
-                                <TextBlock Text="RE-SCAN" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <shared:DryRunPillView IsDryRun="{Binding Settings.IsDryRun}"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
-                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                IsVisible="{Binding IsProgressActive}">
-                        <TextBlock Text="{Binding ProgressText}" VerticalAlignment="Center"
-                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextSecondaryBrush}"/>
-                        <ProgressBar Width="180" Height="6" VerticalAlignment="Center"
+            <!-- Status bar: shell progress (MFT parse, deletes) in the middle, the update offer
+                 on the right. The main actions live in the sidebar footer. -->
+            <Border DockPanel.Dock="Bottom" Height="32"
+                    Background="{DynamicResource PmBgColorMuted}"
+                    BorderBrush="{DynamicResource PmBorderColorDefault}" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="*,Auto,*" Margin="16,0">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource PmStackGapCondensed}"
+                                VerticalAlignment="Center" IsVisible="{Binding IsProgressActive}">
+                        <TextBlock Classes="body-small muted" Text="{Binding ProgressText}" VerticalAlignment="Center"
+                                   MaxWidth="420" TextTrimming="CharacterEllipsis"/>
+                        <ProgressBar Width="160" Height="6" CornerRadius="3" VerticalAlignment="Center"
                                      Minimum="0" Maximum="1" Value="{Binding ProgressValue}"
                                      IsIndeterminate="{Binding IsProgressIndeterminate}"/>
                     </StackPanel>
 
-                    <!-- Version lives in the sidebar wordmark; the status bar keeps just the name,
-                         plus the restart-to-update offer once a Velopack update is staged. -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <Button Classes="secondary" IsVisible="{Binding HasUpdateReady}"
-                                Command="{Binding RestartToUpdateCommand}"
-                                ToolTip.Tip="{Binding UpdateReadyVersion, StringFormat='Update {0} is downloaded — restart WinButler to apply it'}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <i:Icon Value="mdi-update" FontSize="15" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding UpdateReadyVersion, StringFormat='UPDATE {0} — RESTART'}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Text="WINBUTLER" VerticalAlignment="Center"
-                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                    </StackPanel>
+                    <Button Grid.Column="2" Classes="invisible small" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            IsVisible="{Binding HasUpdateReady}" Command="{Binding RestartToUpdateCommand}"
+                            pm:ButtonAssist.LeadingIcon="download"
+                            Content="{Binding UpdateReadyVersion, StringFormat='Restart to update to {0}'}"
+                            ToolTip.Tip="The update is downloaded. Restarting applies it."/>
                 </Grid>
             </Border>
 
-            <!-- BODY: sidebar + content -->
-            <Grid ColumnDefinitions="Auto,*">
-                <shell:SidebarView Grid.Column="0"/>
-                <ContentControl Grid.Column="1" Content="{Binding CurrentPage}"
-                                 Background="{DynamicResource WbBgBrush}"/>
-            </Grid>
+            <shell:SidebarView DockPanel.Dock="Left"/>
 
+            <DockPanel>
+                <!-- Fail-closed definitions error: persistent, not dismissible. -->
+                <pm:Banner DockPanel.Dock="Top" Tone="danger" Margin="32,20,32,0"
+                           IsVisible="{Binding HasDefinitionsError}"
+                           Title="Cleaning is turned off" Text="{Binding DefinitionsError}"/>
+
+                <ContentControl Content="{Binding CurrentPage}"/>
+            </DockPanel>
         </DockPanel>
 
-        <!-- TOAST OVERLAY -->
-        <Panel IsVisible="{Binding CurrentToast, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
-               HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,46">
-            <shared:ToastView DataContext="{Binding CurrentToast}"/>
-        </Panel>
+        <!-- Toast: a Purrimer Snackbar. Opened and closed from code-behind on CurrentToast, so the
+             message stays put while it slides away. -->
+        <pm:Snackbar x:Name="Toast" Duration="0" Margin="16,0,16,48" HorizontalAlignment="Center"/>
 
-        <!-- CONFIRM MODAL OVERLAY -->
-        <Panel IsVisible="{Binding PendingConfirm, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-            <shared:ConfirmDialogView DataContext="{Binding PendingConfirm}"/>
-        </Panel>
+        <!-- Confirm: a Purrimer Dialog. Last child, so its scrim covers the whole window. -->
+        <shared:ConfirmDialogView x:Name="Confirm" DataContext="{x:Null}"/>
     </Panel>
 
 </Window>

@@ -23,7 +23,7 @@ public sealed class DashboardTests : MessengerIsolatedTest
         Assert.Equal(300, shell.DashboardPage.ReclaimNowBytes);
 
         // The Dashboard rebuilds its four category cards on any category change.
-        var cacheCard = shell.DashboardPage.CategoryCards.FirstOrDefault(c => c.Title == "Cache Sweep");
+        var cacheCard = shell.DashboardPage.CategoryCards.FirstOrDefault(c => c.Title == "Cache sweep");
         Assert.NotNull(cacheCard);
         Assert.Equal(SizeFormatter.Format(300), cacheCard!.SizeText);
     }

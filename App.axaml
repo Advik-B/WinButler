@@ -2,8 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="WinButler.App"
              xmlns:local="using:WinButler"
-             RequestedThemeVariant="Dark">
-             <!-- Always dark: the Duly Doted aesthetic is a true-black canvas regardless of OS theme. -->
+             RequestedThemeVariant="Default">
+             <!-- Follows the Windows app theme: Light = Purrimer Blanc, Dark = Purrimer Noir.
+                  WINBUTLER_THEME=blanc|noir overrides it for screenshots (see App.axaml.cs). -->
 
     <Application.DataTemplates>
         <local:ViewLocator/>
@@ -12,13 +13,19 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- Purrimer design system (generated; tools/purrimer/regen.ps1). Order matters:
+                     tokens, then icons, then the control themes that use both. -->
+                <ResourceInclude Source="avares://WinButler/Purrimer/Purrimer.axaml"/>
+                <ResourceInclude Source="avares://WinButler/Purrimer/Icons.axaml"/>
+                <ResourceInclude Source="avares://WinButler/Purrimer/Controls.axaml"/>
                 <ResourceInclude Source="avares://WinButler/Views/Shared/DataTemplates.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
+        <!-- Fluent stays for the primitives Purrimer doesn't restyle (ScrollViewer, TextBox…). -->
         <FluentTheme />
-        <StyleInclude Source="avares://WinButler/Themes/DulyDoted.axaml"/>
+        <StyleInclude Source="avares://WinButler/Themes/WinButler.axaml"/>
     </Application.Styles>
 </Application>

@@ -2,71 +2,92 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:WinButler.ViewModels"
              xmlns:svc="using:WinButler.Services"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="236" d:DesignHeight="680"
+             mc:Ignorable="d" d:DesignWidth="296" d:DesignHeight="760"
              x:Class="WinButler.Views.Shell.SidebarView"
              x:DataType="vm:MainWindowViewModel">
 
-    <Border Width="236" Background="{DynamicResource WbSurfaceBrush}"
-            BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="0,0,1,0">
-        <DockPanel Margin="10,12">
+    <UserControl.Styles>
+        <Style Selector="RadioButton" x:DataType="vm:MainWindowViewModel">
+            <Setter Property="Theme" Value="{StaticResource WbNavItem}"/>
+            <Setter Property="GroupName" Value="Nav"/>
+            <Setter Property="Command" Value="{Binding NavigateCommand}"/>
+        </Style>
+        <Style Selector="TextBlock.nav-section">
+            <Setter Property="Margin" Value="8,16,8,4"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Width="296" Background="{DynamicResource PmBgColorMuted}"
+            BorderBrush="{DynamicResource PmBorderColorDefault}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="12,20,12,16">
 
             <!-- Wordmark -->
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8"
-                        Margin="6,0,6,14" VerticalAlignment="Bottom">
-                <TextBlock Text="WinButler" FontFamily="{DynamicResource WbFontDot}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextLg}" Foreground="{DynamicResource WbTextBrush}"/>
-                <TextBlock Text="{x:Static svc:AppInfo.ShortVersion}" FontFamily="{DynamicResource WbFontReadout}"
-                           FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"
-                           VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="{StaticResource PmStackGapCondensed}"
+                        Margin="8,0,8,16">
+                <TextBlock Classes="title-medium" Text="WinButler" VerticalAlignment="Bottom"/>
+                <TextBlock Classes="caption mono" Text="{x:Static svc:AppInfo.ShortVersion}"
+                           VerticalAlignment="Bottom" Margin="0,0,0,6"/>
             </StackPanel>
 
-            <StackPanel Spacing="2">
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Dashboard" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=dashboard}"
-                             Command="{Binding NavigateCommand}" CommandParameter="dashboard"/>
+            <!-- Footer: the run-wide safety switch and the full re-scan. Pinned to the bottom so
+                 it's always in reach, whatever page is open. -->
+            <ContentControl DockPanel.Dock="Bottom" Classes="box" Padding="12" Margin="0,16,0,0">
+                <StackPanel Spacing="{StaticResource PmStackGapCondensed}">
+                    <ToggleSwitch IsChecked="{Binding Settings.IsDryRun, Mode=TwoWay}"
+                                  AutomationProperties.Name="Dry run"
+                                  ToolTip.Tip="When this is on, cleaning only shows what would happen.">
+                        <TextBlock Classes="body strong" Text="Dry run"/>
+                    </ToggleSwitch>
+                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                               IsVisible="{Binding Settings.IsDryRun}"
+                               Text="Nothing is deleted while this is on."/>
+                    <StackPanel Orientation="Horizontal" Spacing="4"
+                                IsVisible="{Binding !Settings.IsDryRun}">
+                        <pm:Icon IconName="alert" Foreground="{DynamicResource PmFgColorDanger}"
+                                 VerticalAlignment="Top" Margin="0,0,0,0"/>
+                        <TextBlock Classes="caption danger" TextWrapping="Wrap" MaxWidth="232"
+                                   Text="Deletes are real. We still ask before each one."/>
+                    </StackPanel>
+                    <Button Classes="block" Margin="0,4,0,0" pm:ButtonAssist.LeadingIcon="sync"
+                            Content="Re-scan everything" Command="{Binding RescanAllCommand}"
+                            ToolTip.Tip="Run every page's scan again"/>
+                </StackPanel>
+            </ContentControl>
 
-                <TextBlock Text="CLEANERS" Margin="10,14,6,5" FontSize="{StaticResource WbText2xs}"
-                           LetterSpacing="1.5" Foreground="{DynamicResource WbTextMutedBrush}"/>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="2">
+                    <RadioButton Content="Dashboard" pm:ButtonAssist.LeadingIcon="home" CommandParameter="dashboard"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=dashboard}"/>
 
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Electron Leftovers" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=electron}"
-                             Command="{Binding NavigateCommand}" CommandParameter="electron"/>
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Temp Files" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=temp}"
-                             Command="{Binding NavigateCommand}" CommandParameter="temp"/>
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Cache Sweep" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=cache}"
-                             Command="{Binding NavigateCommand}" CommandParameter="cache"/>
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="App &amp; Game Leftovers" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=apps}"
-                             Command="{Binding NavigateCommand}" CommandParameter="apps"/>
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Steam Junk" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=steam}"
-                             Command="{Binding NavigateCommand}" CommandParameter="steam"/>
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Dev Junk" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=devjunk}"
-                             Command="{Binding NavigateCommand}" CommandParameter="devjunk"/>
+                    <TextBlock Classes="body-small muted nav-section" Text="Cleaners"/>
+                    <RadioButton Content="Electron leftovers" pm:ButtonAssist.LeadingIcon="package" CommandParameter="electron"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=electron}"/>
+                    <RadioButton Content="Temp files" pm:ButtonAssist.LeadingIcon="hourglass" CommandParameter="temp"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=temp}"/>
+                    <RadioButton Content="Cache sweep" pm:ButtonAssist.LeadingIcon="cache" CommandParameter="cache"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=cache}"/>
+                    <RadioButton Content="App and game leftovers" pm:ButtonAssist.LeadingIcon="apps" CommandParameter="apps"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=apps}"/>
+                    <RadioButton Content="Steam junk" pm:ButtonAssist.LeadingIcon="play" CommandParameter="steam"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=steam}"/>
+                    <RadioButton Content="Dev junk" pm:ButtonAssist.LeadingIcon="code" CommandParameter="devjunk"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=devjunk}"/>
 
-                <TextBlock Text="SPACE" Margin="10,14,6,5" FontSize="{StaticResource WbText2xs}"
-                           LetterSpacing="1.5" Foreground="{DynamicResource WbTextMutedBrush}"/>
+                    <TextBlock Classes="body-small muted nav-section" Text="Space"/>
+                    <RadioButton Content="Redirect to a drive" pm:ButtonAssist.LeadingIcon="arrow-switch" CommandParameter="redirect"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=redirect}"/>
+                    <RadioButton Content="Disk explorer" pm:ButtonAssist.LeadingIcon="database" CommandParameter="disk"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=disk}"/>
 
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Redirect to Drive" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=redirect}"
-                             Command="{Binding NavigateCommand}" CommandParameter="redirect"/>
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="Disk Explorer" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=disk}"
-                             Command="{Binding NavigateCommand}" CommandParameter="disk"/>
-
-                <TextBlock Text="SYSTEM" Margin="10,14,6,5" FontSize="{StaticResource WbText2xs}"
-                           LetterSpacing="1.5" Foreground="{DynamicResource WbTextMutedBrush}"/>
-
-                <RadioButton Theme="{StaticResource WbNavButtonTheme}" GroupName="Nav"
-                             Content="System Tools" IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=system}"
-                             Command="{Binding NavigateCommand}" CommandParameter="system"/>
-            </StackPanel>
+                    <TextBlock Classes="body-small muted nav-section" Text="System"/>
+                    <RadioButton Content="System tools" pm:ButtonAssist.LeadingIcon="tools" CommandParameter="system"
+                                 IsChecked="{Binding ActiveNavTag, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter=system}"/>
+                </StackPanel>
+            </ScrollViewer>
         </DockPanel>
     </Border>
 
