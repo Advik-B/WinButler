@@ -215,7 +215,7 @@ public partial class DevJunkPageViewModel : ViewModelBase
                     _diskIndex.Invalidate(DiskIndexService.SystemDrive);
 
                 StatusText = dryRun
-                    ? $"DRY RUN — nothing was deleted. Would reclaim {SizeFormatter.Format(reclaimed)} from {ok} item(s)."
+                    ? $"Dry run: nothing was deleted. We would reclaim {SizeFormatter.Format(reclaimed)} from {ok} item(s)."
                     : $"Cleaned {ok} item(s), reclaimed {SizeFormatter.Format(reclaimed)}." +
                       (failed > 0 ? $" {failed} skipped (in use / access denied)." : "");
                 if (cts.Token.IsCancellationRequested)

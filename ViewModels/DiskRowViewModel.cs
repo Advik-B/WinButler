@@ -51,10 +51,11 @@ public sealed partial class DiskRowViewModel : ObservableObject
     /// <summary>Left indent for the Name cell: 18px per tree level.</summary>
     public Thickness Indent => new(Depth * 18, 0, 0, 0);
 
-    /// <summary>Disclosure triangle: down when expanded, right when collapsed, blank for files.</summary>
-    public string ExpanderGlyph => !HasChildren ? "" : (IsExpanded ? "▾" : "▸");
+    /// <summary>Disclosure Octicon: chevron-down when expanded, chevron-right when collapsed,
+    /// none for files.</summary>
+    public string? ExpanderIcon => !HasChildren ? null : (IsExpanded ? "chevron-down" : "chevron-right");
 
     public ICommand ToggleCommand => new RelayCommand(() => _onToggle(this));
 
-    partial void OnIsExpandedChanged(bool value) => OnPropertyChanged(nameof(ExpanderGlyph));
+    partial void OnIsExpandedChanged(bool value) => OnPropertyChanged(nameof(ExpanderIcon));
 }

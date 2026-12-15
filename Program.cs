@@ -1,8 +1,6 @@
 ﻿using Avalonia;
 using System;
 using System.Threading.Tasks;
-using Optris.Icons.Avalonia;
-using Optris.Icons.Avalonia.MaterialDesign;
 using Velopack;
 using WinButler.Services;
 
@@ -46,8 +44,6 @@ sealed class Program
     // Also invoked by the visual designer/previewer — keep it public and parameterless.
     public static AppBuilder BuildAvaloniaApp()
     {
-        // Material Design vector icons (mdi-*), rendered in XAML via <i:Icon/>.
-        IconProvider.Current.Register<MaterialDesignIconProvider>();
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
 #if DEBUG

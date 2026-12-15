@@ -1,15 +1,16 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using WinButler.ViewModels;
 
 namespace WinButler.Views;
 
 public partial class DashboardPageView : UserControl
 {
-    // Below this Disk Hero card width, the two stat callouts reflow *beneath* the disk bar rather
-    // than docking to its right (see the `Border.narrow` style in the .axaml). Tuned so side-by-side
-    // is the default at the 1180px window and stacks only once the window is dragged narrow.
-    // Deliberately distinct from the page-wide Responsive.NarrowUnder="820" in the .axaml: that
-    // one gates the card grid on PAGE width, this one gates the hero on the CARD's own width.
-    private const double NarrowThreshold = 790;
+    // Below this disk-card width, the two stat tiles reflow *beneath* the usage bar rather than
+    // docking to its right (see the `pm|Card.narrow` style in the .axaml). Deliberately distinct
+    // from the page-wide Responsive.NarrowUnder in the .axaml: that one gates the card grid on
+    // PAGE width, this one gates the disk card on its own width.
+    private const double NarrowThreshold = 720;
 
     public DashboardPageView()
     {
@@ -28,5 +29,12 @@ public partial class DashboardPageView : UserControl
             DiskHero.Classes.Add("narrow");
         else
             DiskHero.Classes.Remove("narrow");
+    }
+
+    /// <summary>pm:Card raises Click rather than taking a Command; route it to the VM.</summary>
+    private void OnRedirectCardClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is DashboardPageViewModel vm && vm.GoToRedirectCommand.CanExecute(null))
+            vm.GoToRedirectCommand.Execute(null);
     }
 }

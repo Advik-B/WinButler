@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinButler.ViewModels"
+             xmlns:shared="using:WinButler.Views.Shared"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="WinButler.Views.Shared.ChecklistPage"
+             x:Name="Root"
+             x:DataType="vm:CleanPageViewModel">
+    <!-- Bindings go through #Root.Clean (not DataContext), so the host keeps its own DataContext. -->
+
+    <!-- One cleaner page (Temp, Cache, Apps, Steam): page header with the selection summary and
+         actions, then every candidate as a row inside one box. Clean is the shared
+         CleanPageViewModel; Category picks which list this page shows. -->
+    <DockPanel Classes="page">
+
+        <DockPanel Classes="page-header" DockPanel.Dock="Top">
+            <StackPanel Classes="actions">
+                <TextBlock Classes="body-small muted" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <Run Text="{Binding #Root.Category.SelectedCount}"/>
+                    <Run Text="selected ·"/>
+                    <Run Text="{Binding #Root.Category.SelectedBytesText}"/>
+                </TextBlock>
+                <Button Classes="invisible" Content="Select all" Command="{Binding #Root.Category.SelectAllCommand}"/>
+                <Button Classes="invisible" Content="Clear" Command="{Binding #Root.Category.SelectNoneCommand}"/>
+                <Button Content="Cancel" Command="{Binding #Root.Clean.CancelCommand}" IsVisible="{Binding #Root.Clean.IsBusy}"/>
+                <Button Classes="primary" pm:ButtonAssist.LeadingIcon="trash" Content="Clean selected"
+                        Command="{Binding #Root.Clean.CleanSelectedCommand}" CommandParameter="{Binding #Root.Category}"/>
+            </StackPanel>
+            <StackPanel Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+                <TextBlock Classes="title-large" Text="{Binding #Root.PageTitle}"/>
+                <TextBlock Classes="body muted" TextWrapping="Wrap" Text="{Binding #Root.Description}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" Classes="body-small muted" Margin="4,12,0,0" TextWrapping="Wrap"
+                   Text="{Binding #Root.Clean.StatusText}"/>
+
+        <ContentControl Classes="box">
+            <Panel>
+                <DockPanel IsVisible="{Binding #Root.Category.HasItems}">
+                    <Border DockPanel.Dock="Top" Classes="box-header">
+                        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                            <TextBlock Classes="body-small strong" Text="Location" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Classes="body-small muted" VerticalAlignment="Center">
+                                <Run Text="{Binding #Root.Category.Items.Count}"/>
+                                <Run Text="found ·"/>
+                                <Run Text="{Binding #Root.Category.TotalBytesText}"/>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding #Root.Category.Items}"
+                                      ItemTemplate="{StaticResource WbChecklistRowTemplate}"/>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <shared:EmptyStateView IsVisible="{Binding !#Root.Category.HasItems}"
+                                       IsBusy="{Binding #Root.Clean.IsBusy}" HasScanned="{Binding #Root.Clean.HasScanned}"
+                                       Command="{Binding #Root.Clean.ScanCommand}"
+                                       IconName="{Binding #Root.IconName}"
+                                       PromptTitle="{Binding #Root.PromptTitle}"
+                                       PromptText="{Binding #Root.PromptText}"
+                                       EmptyTitle="{Binding #Root.EmptyTitle}"
+                                       EmptyText="{Binding #Root.EmptyText}"/>
+            </Panel>
+        </ContentControl>
+
+    </DockPanel>
+</UserControl>

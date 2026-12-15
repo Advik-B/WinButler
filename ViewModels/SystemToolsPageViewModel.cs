@@ -98,8 +98,9 @@ public partial class SystemToolsPageViewModel : ViewModelBase
 
         // Live run: confirm, and be explicit that registry entries are NOT recoverable (no Recycle Bin).
         if (!dryRun && !await ConfirmAsync(new ConfirmRequest(
-                $"Clear: {op.Name}?", 0, 0,
-                "Recent files go to the Recycle Bin, but registry history entries are removed permanently and cannot be restored.")))
+                $"Clear {op.Name}?", 0, 0,
+                "Recent files go to the Recycle Bin, but registry history entries are removed permanently and can't be restored.",
+                ConfirmText: "Clear")))
         {
             StatusText = "Cancelled.";
             return;
@@ -139,7 +140,7 @@ public partial class SystemToolsPageViewModel : ViewModelBase
         // nothing, so there's real value in running them even while simulating).
         if (_settings.IsDryRun && !action.IsReadOnly)
         {
-            Output.Add($"DRY RUN — {action.Name} would run:");
+            Output.Add($"Dry run: nothing ran. {action.Name} would run:");
             foreach (var step in action.Steps)
                 Output.Add($"> {step.Display}");
             Output.Add("Turn off Dry run to execute.");
@@ -151,7 +152,7 @@ public partial class SystemToolsPageViewModel : ViewModelBase
         if (!action.IsReadOnly)
         {
             var detail = string.IsNullOrEmpty(action.Warning) ? action.Description : action.Warning;
-            if (!await ConfirmAsync(new ConfirmRequest($"Run: {action.Name}?", 0, 0, detail)))
+            if (!await ConfirmAsync(new ConfirmRequest($"Run {action.Name}?", 0, 0, detail, ConfirmText: "Run")))
             {
                 StatusText = "Cancelled.";
                 return;
@@ -299,7 +300,7 @@ public partial class SystemToolsPageViewModel : ViewModelBase
         {
             Id = "event-log-clear", Name = "Clear all event logs", IsAdvanced = true,
             Description = "Empty every Windows event log.",
-            Warning = "Permanently clears ALL event logs. Diagnostic history is lost and cannot be recovered.",
+            Warning = "Permanently clears every event log. The diagnostic history is gone for good.",
             Steps = new[] { new SystemCommand("powershell.exe", "-NoProfile -Command \"wevtutil el | ForEach-Object { wevtutil cl $_ }\"") },
         },
         new SystemAction

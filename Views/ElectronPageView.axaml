@@ -1,163 +1,109 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:WinButler.ViewModels"
+             xmlns:shared="using:WinButler.Views.Shared"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:wb="using:WinButler.Controls"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
              x:Class="WinButler.Views.ElectronPageView"
              x:DataType="vm:ElectronPageViewModel"
-             wb:Responsive.NarrowUnder="720"
-             Background="{DynamicResource WbBgBrush}">
+             wb:Responsive.NarrowUnder="760">
 
-    <UserControl.Styles>
-        <!-- Header action buttons dock right of the title when wide, restack below it when narrow.
-             Dock/margin/alignment MUST be style setters (not inline) so the .narrow rule can win. -->
-        <Style Selector="StackPanel.actions">
-            <Setter Property="(DockPanel.Dock)" Value="Right"/>
-        </Style>
-        <Style Selector=":is(UserControl).narrow StackPanel.actions">
-            <Setter Property="(DockPanel.Dock)" Value="Bottom"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Margin" Value="0,14,0,0"/>
-        </Style>
-    </UserControl.Styles>
+    <DockPanel Classes="page">
 
-    <DockPanel Margin="28,24">
-
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
-            <StackPanel Classes="actions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
-                <TextBlock VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextTertiaryBrush}">
+        <DockPanel Classes="page-header" DockPanel.Dock="Top">
+            <StackPanel Classes="actions">
+                <TextBlock Classes="body-small muted" VerticalAlignment="Center" Margin="0,0,8,0">
                     <Run Text="{Binding Clean.ElectronCategory.SelectedCount}"/>
                     <Run Text="selected ·"/>
                     <Run Text="{Binding Clean.ElectronCategory.SelectedBytesText}"/>
                 </TextBlock>
-                <Button Content="SELECT ALL" Classes="ghost" Command="{Binding Clean.ElectronCategory.SelectAllCommand}"/>
-                <Button Content="CLEAR" Classes="ghost" Command="{Binding Clean.ElectronCategory.SelectNoneCommand}"/>
-                <Button Content="CLEAN SELECTED" Classes="primary" Command="{Binding Clean.CleanSelectedCommand}"
-                        CommandParameter="{Binding Clean.ElectronCategory}"/>
-                <Button Content="CANCEL" Classes="ghost" Command="{Binding Clean.CancelCommand}" IsVisible="{Binding Clean.IsBusy}"/>
+                <Button Classes="invisible" Content="Select all" Command="{Binding Clean.ElectronCategory.SelectAllCommand}"/>
+                <Button Classes="invisible" Content="Clear" Command="{Binding Clean.ElectronCategory.SelectNoneCommand}"/>
+                <Button Content="Cancel" Command="{Binding Clean.CancelCommand}" IsVisible="{Binding Clean.IsBusy}"/>
+                <Button Classes="primary" pm:ButtonAssist.LeadingIcon="trash" Content="Clean selected"
+                        Command="{Binding Clean.CleanSelectedCommand}" CommandParameter="{Binding Clean.ElectronCategory}"/>
             </StackPanel>
-            <StackPanel MaxWidth="560">
-                <TextBlock Text="CLEANER · ELECTRON" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbText2xs}" LetterSpacing="2"
-                           Foreground="{DynamicResource WbAccentBrush}" Margin="0,0,0,6"/>
-                <TextBlock Text="Electron Leftovers" FontFamily="{DynamicResource WbFontDot}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXl}" Foreground="{DynamicResource WbTextBrush}" Margin="0,0,0,6"/>
-                <TextBlock TextWrapping="Wrap" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                           Foreground="{DynamicResource WbTextTertiaryBrush}"
-                           Text="Auto-updates leave the previous build in app-x.y.z\ folders. The current version stays; everything older is safe to remove."/>
+            <StackPanel Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+                <TextBlock Classes="title-large" Text="Electron leftovers"/>
+                <TextBlock Classes="body muted" TextWrapping="Wrap"
+                           Text="Electron apps keep the build they updated from in an old app-x.y.z folder. We keep the version you run and offer the rest."/>
             </StackPanel>
         </DockPanel>
 
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Clean.StatusText}" TextWrapping="Wrap" Margin="0,12,0,0"
-                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                   Foreground="{DynamicResource WbTextTertiaryBrush}"/>
+        <TextBlock DockPanel.Dock="Bottom" Classes="body-small muted" Margin="4,12,0,0" TextWrapping="Wrap"
+                   Text="{Binding Clean.StatusText}"/>
 
         <Panel>
-        <!-- Empty states: scanning spinner, first-visit prompt, or all-clean. -->
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14"
-                    IsVisible="{Binding !Clean.ElectronCategory.HasItems}">
-            <StackPanel Spacing="14" IsVisible="{Binding Clean.IsBusy}">
-                <ProgressBar IsIndeterminate="True" Width="180" HorizontalAlignment="Center"/>
-                <TextBlock Text="SCANNING…" HorizontalAlignment="Center" LetterSpacing="2"
-                           FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-            </StackPanel>
-            <StackPanel Spacing="14" IsVisible="{Binding !Clean.IsBusy}">
-                <StackPanel Spacing="14" IsVisible="{Binding !Clean.HasScanned}">
-                    <TextBlock Text="NO DATA — RUN A SCAN TO FIND OLD ELECTRON VERSIONS" HorizontalAlignment="Center" LetterSpacing="2"
-                               FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                               FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                    <Button Content="SCAN" Classes="primary" HorizontalAlignment="Center"
-                            Command="{Binding Clean.ScanCommand}"/>
-                </StackPanel>
-                <TextBlock Text="NOTHING FOUND — ALL CLEAN" HorizontalAlignment="Center" LetterSpacing="2"
-                           IsVisible="{Binding Clean.HasScanned}"
-                           FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                           FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-            </StackPanel>
-        </StackPanel>
+            <ContentControl Classes="box" IsVisible="{Binding !Clean.ElectronCategory.HasItems}">
+                <shared:EmptyStateView IsBusy="{Binding Clean.IsBusy}" HasScanned="{Binding Clean.HasScanned}"
+                                       Command="{Binding Clean.ScanCommand}" IconName="package"
+                                       PromptTitle="Find old Electron versions"
+                                       PromptText="Scan to find the builds your Electron apps left behind after updating."
+                                       EmptyTitle="Nothing to clean"
+                                       EmptyText="Every Electron app is on a single version."/>
+            </ContentControl>
 
-        <!-- Right padding keeps the group cards' size column clear of the overlay scrollbar. -->
-        <ScrollViewer IsVisible="{Binding Clean.ElectronCategory.HasItems}" Padding="0,0,10,0">
-            <ItemsControl ItemsSource="{Binding Groups}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ElectronGroupViewModel">
-                        <Border Classes="group" BorderBrush="{DynamicResource WbBorderBrush}" BorderThickness="1"
-                                CornerRadius="{StaticResource WbRadiusMd}" Background="{DynamicResource WbSurfaceBrush}"
-                                Margin="0,0,0,11" ClipToBounds="True">
-                            <Border.Styles>
-                                <Style Selector="Border.group:pointerover">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource WbBorderStrongBrush}"/>
-                                </Style>
-                            </Border.Styles>
-                            <StackPanel>
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,13" ColumnSpacing="13">
-                                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="{StaticResource WbRadiusSm}"
-                                            Background="{DynamicResource WbSurfaceInsetBrush}"
-                                            BorderBrush="{DynamicResource WbBorderBrush}" BorderThickness="1">
-                                        <TextBlock Text="{Binding Mark}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   FontFamily="{DynamicResource WbFontDot}" FontWeight="Bold"
-                                                   FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextSecondaryBrush}"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                   FontSize="{StaticResource WbTextSm}" Foreground="{DynamicResource WbTextBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Path}" FontFamily="{DynamicResource WbFontReadout}"
-                                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                    <Border Grid.Column="2" VerticalAlignment="Center" Background="{DynamicResource WbSurfaceInsetBrush}"
-                                            CornerRadius="{StaticResource WbRadiusPill}" Padding="9,4">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Ellipse Width="6" Height="6" Fill="{DynamicResource WbSignalOkBrush}"/>
-                                            <TextBlock Text="{Binding CurrentVersionLabel}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                       FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Grid.Column="3" VerticalAlignment="Center" MinWidth="78">
-                                        <TextBlock Text="{Binding OldBytesText}" HorizontalAlignment="Right" FontFamily="{DynamicResource WbFontReadout}"
-                                                   FontWeight="Bold" FontSize="{StaticResource WbTextMd}" Foreground="{DynamicResource WbAccentBrush}"/>
-                                        <TextBlock HorizontalAlignment="Right" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}">
-                                            <Run Text="{Binding OldCount}"/><Run Text=" OLD"/>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Grid>
-
-                                <ItemsControl ItemsSource="{Binding OldVersions}"
-                                              Background="{DynamicResource WbBorderFaintBrush}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:CleanupTargetViewModel">
-                                            <Border BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="0,1,0,0"
-                                                    Background="{DynamicResource WbSurfaceBrush}" Padding="16,9,16,9">
-                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="13">
-                                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center"
-                                                               FontFamily="{DynamicResource WbFontReadout}" FontSize="{StaticResource WbTextXs}"
-                                                               Foreground="{DynamicResource WbTextSecondaryBrush}"/>
-                                                    <Border Grid.Column="2" VerticalAlignment="Center" BorderBrush="{DynamicResource WbBorderBrush}"
-                                                            BorderThickness="1" CornerRadius="{StaticResource WbRadiusPill}" Padding="8,2">
-                                                        <TextBlock Text="OLD" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                                                    </Border>
-                                                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontFamily="{DynamicResource WbFontReadout}"
-                                                               VerticalAlignment="Center" MinWidth="66" TextAlignment="Right"
-                                                               Foreground="{DynamicResource WbTextBrush}"/>
-                                                </Grid>
+            <!-- One box per app: the app header, then its old versions as rows. -->
+            <ScrollViewer IsVisible="{Binding Clean.ElectronCategory.HasItems}" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="{StaticResource PmStackGapNormal}" Margin="0,0,0,4"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ElectronGroupViewModel">
+                            <ContentControl Classes="box">
+                                <StackPanel>
+                                    <Border Classes="box-header" Padding="16,12">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource PmStackGapNormal}">
+                                            <Border Grid.Column="0" Classes="icon-well" Background="{DynamicResource PmBgColorDefault}"
+                                                    BorderBrush="{DynamicResource PmBorderColorDefault}" BorderThickness="1">
+                                                <TextBlock Text="{Binding Mark}" Classes="body-small strong"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Classes="title-small" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Classes="mono small muted" Text="{Binding Path}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <pm:Chip Grid.Column="2" VerticalAlignment="Center" Tone="success" IconName="check"
+                                                     Text="{Binding CurrentVersionLabel}"/>
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center" MinWidth="88">
+                                                <TextBlock Classes="stat-small" Text="{Binding OldBytesText}" HorizontalAlignment="Right"/>
+                                                <TextBlock Classes="caption" HorizontalAlignment="Right">
+                                                    <Run Text="{Binding OldCount}"/><Run Text=" old"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding OldVersions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:CleanupTargetViewModel">
+                                                <Border Classes="row">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource PmStackGapNormal}">
+                                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
+                                                                  AutomationProperties.Name="{Binding DisplayName}"/>
+                                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding DisplayName}"
+                                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        <pm:Chip Grid.Column="2" VerticalAlignment="Center" Tone="neutral"
+                                                                 IconName="history" Text="Old version"/>
+                                                        <TextBlock Grid.Column="3" Classes="body strong" Text="{Binding SizeText}"
+                                                                   FontFamily="{StaticResource PmFontNumeric}"
+                                                                   VerticalAlignment="Center" MinWidth="80" TextAlignment="Right"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ContentControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
         </Panel>
 
     </DockPanel>

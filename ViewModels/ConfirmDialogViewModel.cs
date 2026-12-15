@@ -25,12 +25,15 @@ public sealed partial class ConfirmDialogViewModel : ViewModelBase
     public string? Detail { get; }
     public bool HasDetail => !string.IsNullOrEmpty(Detail);
 
-    /// <summary>False for recoverable moves (redirect/undo) — the modal drops the red danger
-    /// styling for the accent "safe" variant. Defaults true so a missed call site stays scary.</summary>
+    /// <summary>False for recoverable moves (redirect/undo) — the modal's confirm button drops the
+    /// danger style for the primary one. Defaults true so a missed call site stays scary.</summary>
     public bool IsDestructive { get; }
 
+    /// <summary>The accepting button's verb-first label ("Delete", "Move folders", "Run").</summary>
+    public string ConfirmText { get; }
+
     public ConfirmDialogViewModel(string title, int count, long bytes, Action onConfirmed, Action onCancelled,
-        string? detail = null, bool isDestructive = true)
+        string? detail = null, bool isDestructive = true, string confirmText = "Continue")
     {
         Title = title;
         Count = count;
@@ -38,6 +41,7 @@ public sealed partial class ConfirmDialogViewModel : ViewModelBase
         ShowCounts = count > 0 || bytes > 0;
         Detail = detail;
         IsDestructive = isDestructive;
+        ConfirmText = confirmText;
         _onConfirmed = onConfirmed;
         _onCancelled = onCancelled;
     }

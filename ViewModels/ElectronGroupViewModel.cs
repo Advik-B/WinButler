@@ -5,7 +5,7 @@ using WinButler.Services;
 namespace WinButler.ViewModels;
 
 /// <summary>One Squirrel/Electron install's old versions, grouped for the card+expand layout
-/// (mockup: app mark, name, path, "CURRENT vX.Y.Z · KEPT" badge, old-versions total+count).</summary>
+/// (app mark, name, path, a "Keeping app-x.y.z" chip, old-versions total and count).</summary>
 public sealed class ElectronGroupViewModel
 {
     public string Name { get; }

@@ -91,7 +91,7 @@ public sealed class ElectronLeftoverScanner : IScanner
         var newest = versions.Max(v => v.Version)!;
         var newestRaw = versions.First(v => v.Version == newest).Raw;
         var appName = Path.GetFileName(parent);
-        var currentVersionLabel = $"{newestRaw} · KEPT";
+        var currentVersionLabel = $"Keeping {newestRaw}";
 
         foreach (var (path, version, raw) in versions)
         {

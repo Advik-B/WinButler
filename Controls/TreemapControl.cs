@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Styling;
 using WinButler.Services;
 using WinButler.Services.Mft;
 
@@ -23,19 +24,17 @@ public sealed class TreemapControl : Control
     private const double LabelMinWidth = 46;
     private const double LabelMinHeight = 16;
 
-    // Cell separator: a translucent black hairline over whatever hue the cell got.
-    // No alpha-scrim token exists for this one call site; keep it local.
-    private static readonly Color CellOutlineColor = Color.FromArgb(0x55, 0, 0, 0);
-
     /// <summary>Leaf rectangles actually drawn this frame, smallest-last for hit testing.</summary>
     private readonly List<(DiskNode node, Rect rect)> _hitRects = new();
 
-    // Theme brushes, resolved once per render pass from this control's position in the
-    // visual tree (which cascades into the Styles-merged token dictionaries).
-    private IBrush _labelBrush = Brushes.White;
-    private IBrush _labelInverseBrush = Brushes.Black;
-    private Pen _nestedOutlinePen = new(Brushes.Black, 1);
+    // Purrimer brushes, resolved once per render pass for the current theme variant (Blanc or
+    // Noir). Render re-resolves them, and a variant change invalidates the visual, so an OS
+    // light/dark switch recolours the map live.
+    private IBrush _labelInkBrush = Brushes.Black;   // Blanc text: for light cells
+    private IBrush _labelChalkBrush = Brushes.White; // Noir text: for dark cells
+    private Pen _separatorPen = new(Brushes.White, 1);
     private Typeface _labelTypeface = Typeface.Default;
+    private bool _isDark;
 
     /// <summary>Node the tooltip currently describes; avoids re-setting the tip every pointer
     /// move (each SetTip restarts the hover-delay timer, so the tip would never appear).</summary>
@@ -63,6 +62,8 @@ public sealed class TreemapControl : Control
     {
         ClipToBounds = true;
         Focusable = true; // keyboard: arrows cycle cells, Enter/Space drills in
+        // Blanc <-> Noir follows the OS live; Render re-resolves every brush for the new variant.
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
     }
 
     /// <summary>Index into <see cref="_hitRects"/> of the keyboard-selected cell; -1 = none.</summary>
@@ -72,15 +73,17 @@ public sealed class TreemapControl : Control
     {
         _hitRects.Clear();
 
-        _labelBrush = ResolveBrush("WbTextBrush", Brushes.White);
-        _labelInverseBrush = ResolveBrush("WbTextInverseBrush", Brushes.Black);
-        _nestedOutlinePen = new Pen(ResolveBrush("WbBlackBrush", Brushes.Black), 1);
-        _labelTypeface = this.TryFindResource("WbFontUi", out var font) && font is FontFamily family
-            ? new Typeface(family, weight: FontWeight.Bold)
+        _isDark = ActualThemeVariant == ThemeVariant.Dark;
+        _labelInkBrush = ThemeService.Brush("PmFgColorDefault", "#1c1c1c", ThemeVariant.Light);
+        _labelChalkBrush = ThemeService.Brush("PmFgColorDefault", "#ededed", ThemeVariant.Dark);
+        // Tiles are separated by the page colour, so the map reads as paper cut into cells.
+        _separatorPen = new Pen(ThemeService.Brush("PmBgColorDefault", "#fcfcfc", ActualThemeVariant), 1);
+        _labelTypeface = this.TryFindResource("PmFontSans", out var font) && font is FontFamily family
+            ? new Typeface(family, weight: FontWeight.Medium)
             : Typeface.Default;
 
         var full = new Rect(Bounds.Size);
-        context.FillRectangle(ResolveBrush("WbSurfaceBrush", new SolidColorBrush(Color.FromRgb(0x1B, 0x1B, 0x1B))), full);
+        context.FillRectangle(ThemeService.Brush("PmBgColorInset", "#f4f4f4", ActualThemeVariant), full);
 
         var root = Root;
         if (root is null || full.Width < 2 || full.Height < 2)
@@ -103,10 +106,10 @@ public sealed class TreemapControl : Control
     {
         if (!IsFocused)
             return;
-        ctx.DrawRectangle(null, new Pen(ResolveBrush("WbAccentBrush", Brushes.White), 1), full.Deflate(0.5));
+        var focus = ThemeService.Brush("PmFocusOutlineColor", "#1c1c1c", ActualThemeVariant);
+        ctx.DrawRectangle(null, new Pen(focus, 2), full.Deflate(1));
         if (_keyboardIndex >= 0 && _keyboardIndex < _hitRects.Count)
-            ctx.DrawRectangle(null, new Pen(ResolveBrush("WbAccentBrightBrush", Brushes.White), 2),
-                _hitRects[_keyboardIndex].rect);
+            ctx.DrawRectangle(null, new Pen(focus, 2), _hitRects[_keyboardIndex].rect.Deflate(1));
     }
 
     private void DrawNode(DrawingContext ctx, DiskNode node, Rect rect, int depth)
@@ -124,12 +127,12 @@ public sealed class TreemapControl : Control
             var inner = new Rect(rect.X + 2, rect.Y + LabelMinHeight, rect.Width - 4, rect.Height - LabelMinHeight - 2);
             if (inner.Width > 6 && inner.Height > 6)
             {
-                var fill = HsvToColor(hue, 0.45, 0.30);
+                var fill = FolderFill(hue);
                 ctx.FillRectangle(new SolidColorBrush(fill), rect);
                 foreach (var (child, crect) in Squarify(node.Children, inner))
                     DrawNode(ctx, child, crect, depth + 1);
                 DrawLabel(ctx, node, new Rect(rect.X, rect.Y, rect.Width, LabelMinHeight), fill);
-                ctx.DrawRectangle(null, _nestedOutlinePen, rect);
+                ctx.DrawRectangle(null, _separatorPen, rect);
                 nested = true;
             }
         }
@@ -140,27 +143,37 @@ public sealed class TreemapControl : Control
 
     private void DrawCell(DrawingContext ctx, DiskNode node, Rect rect, int depth, double hue)
     {
-        double value = Math.Clamp(0.55 + depth * 0.05, 0.45, 0.9);
-        var fill = HsvToColor(hue, node.IsDirectory ? 0.35 : 0.6, value);
+        var fill = CellFill(hue, node.IsDirectory, depth);
         ctx.FillRectangle(new SolidColorBrush(fill), rect);
-        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(CellOutlineColor), 1), rect);
+        ctx.DrawRectangle(null, _separatorPen, rect);
 
         DrawLabel(ctx, node, rect, fill);
         _hitRects.Add((node, rect));
     }
 
-    private IBrush ResolveBrush(string key, IBrush fallback) =>
-        this.TryFindResource(key, out var value) && value is IBrush brush ? brush : fallback;
+    // Hue encodes the folder name or file extension (colour as data). Purrimer keeps hues quiet,
+    // so chroma stays low: pale tiles on Blanc, deep tiles on Noir, deeper as nesting grows.
+    private Color CellFill(double hue, bool isDirectory, int depth)
+    {
+        double s = isDirectory ? 0.18 : 0.30;
+        double v = _isDark
+            ? Math.Clamp(0.34 + depth * 0.04, 0.30, 0.56)
+            : Math.Clamp(0.94 - depth * 0.03, 0.74, 0.96);
+        return HsvToColor(hue, _isDark ? s + 0.08 : s, v);
+    }
+
+    private Color FolderFill(double hue) =>
+        _isDark ? HsvToColor(hue, 0.22, 0.24) : HsvToColor(hue, 0.12, 0.88);
 
     private void DrawLabel(DrawingContext ctx, DiskNode node, Rect rect, Color cellFill)
     {
         if (rect.Width < LabelMinWidth || rect.Height < LabelMinHeight)
             return;
 
-        // White text washes out on bright (high-value yellow/cyan/green) cells; flip to the
-        // inverse (black) label when the fill's relative luminance is high.
+        // Ink on light cells, chalk on dark ones (the Blanc and Noir text colours), picked by the
+        // fill's relative luminance so the label stays readable on every hue.
         double luminance = (0.2126 * cellFill.R + 0.7152 * cellFill.G + 0.0722 * cellFill.B) / 255.0;
-        var brush = luminance > 0.55 ? _labelInverseBrush : _labelBrush;
+        var brush = luminance > 0.5 ? _labelInkBrush : _labelChalkBrush;
 
         var text = new FormattedText(
             node.Name,

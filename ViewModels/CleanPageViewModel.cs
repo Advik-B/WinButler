@@ -190,8 +190,8 @@ public partial class CleanPageViewModel : ViewModelBase
                 if (dryRun)
                 {
                     StatusText =
-                        $"DRY RUN — nothing was deleted. Would reclaim {SizeFormatter.Format(reclaimed)} " +
-                        $"from {ok} item(s). Turn off Dry run to delete for real.";
+                        $"Dry run: nothing was deleted. We would reclaim {SizeFormatter.Format(reclaimed)} " +
+                        $"from {ok} item(s). Turn off dry run to delete for real.";
                 }
                 else
                 {

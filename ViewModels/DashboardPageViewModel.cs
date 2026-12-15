@@ -122,7 +122,7 @@ public partial class DashboardPageViewModel : ViewModelBase
 
             if (!_cleanPage.IsDryRun &&
                 !await ConfirmAsync(ConfirmRequest.ForDeletion(
-                    $"Clean All — delete {allTargets.Count} item(s)?", allTargets)))
+                    $"Clean all: delete {allTargets.Count} item(s)?", allTargets)))
             {
                 return;
             }
@@ -150,27 +150,27 @@ public partial class DashboardPageViewModel : ViewModelBase
         }.DefaultIfEmpty(0).Max();
         if (maxReclaim == 0) maxReclaim = 1;
 
-        AddCard("mdi-atom", "Electron Leftovers", _cleanPage.ElectronCategory?.TotalBytes ?? 0,
+        AddCard("package", "Electron leftovers", _cleanPage.ElectronCategory?.TotalBytes ?? 0,
             $"{_cleanPage.ElectronCategory?.Items.Count ?? 0} old versions", maxReclaim, "electron");
-        AddCard("mdi-timer-sand", "Temp Files", _cleanPage.TempCategory?.TotalBytes ?? 0,
+        AddCard("hourglass", "Temp files", _cleanPage.TempCategory?.TotalBytes ?? 0,
             $"{_cleanPage.TempCategory?.Items.Count ?? 0} locations", maxReclaim, "temp");
-        AddCard("mdi-cached", "Cache Sweep", _cleanPage.CacheCategory?.TotalBytes ?? 0,
-            $"{_cleanPage.CacheCategory?.Items.Count ?? 0} cache dirs", maxReclaim, "cache");
-        AddCard("mdi-application-cog-outline", "App & Game Leftovers", _cleanPage.AppsCategory?.TotalBytes ?? 0,
+        AddCard("cache", "Cache sweep", _cleanPage.CacheCategory?.TotalBytes ?? 0,
+            $"{_cleanPage.CacheCategory?.Items.Count ?? 0} cache folders", maxReclaim, "cache");
+        AddCard("apps", "App and game leftovers", _cleanPage.AppsCategory?.TotalBytes ?? 0,
             $"{_cleanPage.AppsCategory?.Items.Count ?? 0} locations", maxReclaim, "apps");
-        AddCard("mdi-steam", "Steam Junk", _cleanPage.SteamCategory?.TotalBytes ?? 0,
+        AddCard("play", "Steam junk", _cleanPage.SteamCategory?.TotalBytes ?? 0,
             $"{_cleanPage.SteamCategory?.Items.Count ?? 0} locations", maxReclaim, "steam");
-        AddCard("mdi-code-braces", "Dev Junk", _devJunkPage.Groups.Sum(g => g.Group.ReclaimableBytes),
+        AddCard("code", "Dev junk", _devJunkPage.Groups.Sum(g => g.Group.ReclaimableBytes),
             $"{_devJunkPage.Groups.Count} toolchains", maxReclaim, "devjunk");
     }
 
-    private void AddCard(string glyph, string title, long bytes, string countText, long maxReclaim, string navTag) =>
-        CategoryCards.Add(new CategoryCardInfo(glyph, title, SizeFormatter.Format(bytes), countText,
+    private void AddCard(string iconName, string title, long bytes, string countText, long maxReclaim, string navTag) =>
+        CategoryCards.Add(new CategoryCardInfo(iconName, title, SizeFormatter.Format(bytes), countText,
             Math.Min(100, bytes * 100.0 / maxReclaim), new RelayCommand(() => _navigate(navTag))));
 }
 
 /// <summary>Plain data for one dashboard category card — display-only, no INPC needed since
 /// the collection itself is rebuilt (not mutated in place) on every change.</summary>
 public sealed record CategoryCardInfo(
-    string IconGlyph, string Title, string SizeText, string CountText, double BarPercent,
+    string IconName, string Title, string SizeText, string CountText, double BarPercent,
     System.Windows.Input.ICommand ClickCommand);

@@ -1,0 +1,381 @@
+<!--
+  WinButler's own styles on top of the vendored Purrimer layer (Purrimer/, generated; don't edit).
+  Only for what Purrimer doesn't ship: text style classes, the sidebar nav item, list rows and
+  boxes, ListBox/ToolTip/GridSplitter. Built from Pm* tokens only, never raw hex, and themed
+  values are always DynamicResource so Blanc/Noir switch live with the OS.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pm="clr-namespace:WinButler.Purrimer">
+
+  <Styles.Resources>
+    <ResourceDictionary>
+
+      <!-- Sidebar nav item: an ActionList row on a RadioButton (single-select is the right
+           primitive). Leading Octicon via pm:ButtonAssist.LeadingIcon. -->
+      <ControlTheme x:Key="WbNavItem" TargetType="RadioButton">
+        <Setter Property="Height" Value="{StaticResource PmControlMediumSize}"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+        <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+        <Setter Property="FontSize" Value="{StaticResource PmTextBodyMediumFontSize}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource PmBorderRadiusMedium}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+          <ControlTemplate TargetType="RadioButton">
+            <Panel>
+              <Border Name="focusRing" Margin="-2" IsVisible="False" IsHitTestVisible="False"
+                      BorderThickness="2" BorderBrush="{DynamicResource PmFocusOutlineColor}"
+                      CornerRadius="{StaticResource PmBorderRadiusLarge}"/>
+              <Border Name="PART_Border" Background="{TemplateBinding Background}"
+                      CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                <Border.Transitions>
+                  <Transitions>
+                    <BrushTransition Property="Background" Duration="{StaticResource PmDurationFast}"/>
+                  </Transitions>
+                </Border.Transitions>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource PmControlMediumGap}"
+                            VerticalAlignment="Center">
+                  <pm:Icon Name="icon" IconName="{TemplateBinding (pm:ButtonAssist.LeadingIcon)}"
+                           Foreground="{DynamicResource PmFgColorMuted}" VerticalAlignment="Center"/>
+                  <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                    VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+          <Setter Property="Background" Value="{DynamicResource PmControlTransparentBgColorHover}"/>
+        </Style>
+        <Style Selector="^:checked">
+          <Setter Property="Background" Value="{DynamicResource PmBgColorAccentMuted}"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="^:checked /template/ pm|Icon#icon">
+          <Setter Property="Foreground" Value="{DynamicResource PmFgColorAccent}"/>
+        </Style>
+        <Style Selector="^:disabled">
+          <Setter Property="Foreground" Value="{DynamicResource PmFgColorDisabled}"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#focusRing">
+          <Setter Property="IsVisible" Value="True"/>
+        </Style>
+      </ControlTheme>
+
+      <!-- ListBox (Disk Explorer tree rows): flat, no chrome of its own; it sits in a Border.box. -->
+      <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+              <ScrollViewer>
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"
+                                Margin="{TemplateBinding Padding}"/>
+              </ScrollViewer>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- ListBoxItem: an ActionList row. Selection is bgColor-accent-muted, as Purrimer's item
+           views specify; hover changes the fill one step. -->
+      <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+        <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+        <Setter Property="FontSize" Value="{StaticResource PmTextBodyMediumFontSize}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel>
+              <Border Name="PART_Border" Background="{TemplateBinding Background}"
+                      CornerRadius="{StaticResource PmBorderRadiusMedium}" Margin="4,1">
+                <Border.Transitions>
+                  <Transitions>
+                    <BrushTransition Property="Background" Duration="{StaticResource PmDurationFast}"/>
+                  </Transitions>
+                </Border.Transitions>
+                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  Padding="{TemplateBinding Padding}"/>
+              </Border>
+              <Border Name="focusRing" Margin="3,0" IsVisible="False" IsHitTestVisible="False"
+                      BorderThickness="2" BorderBrush="{DynamicResource PmFocusOutlineColor}"
+                      CornerRadius="{StaticResource PmBorderRadiusMedium}"/>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+          <Setter Property="Background" Value="{DynamicResource PmControlTransparentBgColorHover}"/>
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Border">
+          <Setter Property="Background" Value="{DynamicResource PmBgColorAccentMuted}"/>
+        </Style>
+        <Style Selector="^:disabled">
+          <Setter Property="Foreground" Value="{DynamicResource PmFgColorDisabled}"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#focusRing">
+          <Setter Property="IsVisible" Value="True"/>
+        </Style>
+      </ControlTheme>
+
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ==== Window / text defaults ==== -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorDefault}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+    <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextBodyMediumFontSize}"/>
+  </Style>
+
+  <!-- ==== Text styles (Purrimer type ramp) ==== -->
+  <!-- Quicksand titles: one title-large per page, title-medium for sections and dialogs,
+       title-small for box and card headers. Never below 16px. -->
+  <Style Selector="TextBlock.title-large">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontHeading}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextTitleLargeFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextTitleLargeLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextTitleLargeFontWeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.title-medium">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontHeading}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextTitleMediumFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextTitleMediumLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextTitleMediumFontWeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.title-small">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontHeading}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextTitleSmallFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextTitleSmallLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextTitleSmallFontWeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+
+  <!-- Mona Sans body. body is the 14/20 default for rows, inputs and menus. -->
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextBodyMediumFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextBodyMediumLineHeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.body-small">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextBodySmallFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextBodySmallLineHeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextCaptionFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextCaptionLineHeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorMuted}"/>
+  </Style>
+  <Style Selector="TextBlock.strong">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!-- Paths, names and readouts inside rows: Mona Sans Mono at the code size. -->
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontMono}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextCodeBlockFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextCodeBlockLineHeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.mono.small">
+    <Setter Property="FontSize" Value="{StaticResource PmTextBodySmallFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextCaptionLineHeight}"/>
+  </Style>
+
+  <!-- Figures that are the point of a block: JetBrains Mono, weight 500, tabular. -->
+  <Style Selector="TextBlock.stat-large">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontNumeric}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextStatLargeFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextStatLargeLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextStatLargeFontWeight}"/>
+    <Setter Property="LetterSpacing" Value="{StaticResource PmTextStatLargeLetterSpacing}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.stat">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontNumeric}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextStatFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextStatLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextStatFontWeight}"/>
+    <Setter Property="LetterSpacing" Value="{StaticResource PmTextStatLetterSpacing}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+  <Style Selector="TextBlock.stat-small">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontNumeric}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextStatSmallFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextStatSmallLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextStatSmallFontWeight}"/>
+    <Setter Property="LetterSpacing" Value="{StaticResource PmTextStatSmallLetterSpacing}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+  </Style>
+
+  <!-- Colour modifiers; put them after the size class. -->
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorMuted}"/>
+  </Style>
+  <Style Selector="TextBlock.accent">
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorAccent}"/>
+  </Style>
+  <Style Selector="TextBlock.success">
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorSuccess}"/>
+  </Style>
+  <Style Selector="TextBlock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDanger}"/>
+  </Style>
+
+  <!-- ==== Surfaces ==== -->
+  <!-- A box: hairline plus lift. Dense lists are bordered rows inside one box. A ContentControl
+       rather than a Border because the rows must clip to the rounded corners, and ClipToBounds
+       on a Border also clips its own BoxShadow: the shadow sits on a separate, unclipped layer. -->
+  <Style Selector="ContentControl.box">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorDefault}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource PmBorderColorDefault}"/>
+    <Setter Property="BorderThickness" Value="{StaticResource PmBorderWidthThinThickness}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PmBorderRadiusLarge}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ContentControl">
+        <Panel>
+          <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                  BoxShadow="{DynamicResource PmShadowRestingSmall}"/>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}" ClipToBounds="True">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- An inset well (logs, readouts). -->
+  <Style Selector="Border.inset">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorInset}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource PmBorderColorMuted}"/>
+    <Setter Property="BorderThickness" Value="{StaticResource PmBorderWidthThinThickness}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PmBorderRadiusMedium}"/>
+  </Style>
+  <!-- A row inside a box: muted divider, one-step hover fill. -->
+  <Style Selector="Border.row">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource PmBorderColorMuted}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="Padding" Value="16,10"/>
+  </Style>
+  <Style Selector="Border.row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource PmControlTransparentBgColorHover}"/>
+  </Style>
+  <!-- A box header strip (column titles, section title inside a box). -->
+  <Style Selector="Border.box-header">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorMuted}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource PmBorderColorDefault}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="Padding" Value="16,0"/>
+    <Setter Property="MinHeight" Value="40"/>
+  </Style>
+  <!-- A square icon well (category cards, group headers). -->
+  <Style Selector="Border.icon-well">
+    <Setter Property="Width" Value="{StaticResource PmControlMediumSize}"/>
+    <Setter Property="Height" Value="{StaticResource PmControlMediumSize}"/>
+    <Setter Property="Background" Value="{DynamicResource PmBgColorInset}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PmBorderRadiusSmall}"/>
+  </Style>
+  <Style Selector="Border.icon-well > pm|Icon">
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorMuted}"/>
+  </Style>
+
+  <!-- Usage bar (dashboard disk hero): a neutral track with a solid accent fill. -->
+  <Style Selector="Border.usage-track">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorNeutralMuted}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PmBorderRadiusSmall}"/>
+    <Setter Property="ClipToBounds" Value="True"/>
+  </Style>
+  <Style Selector="Border.usage-fill">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorAccentEmphasis}"/>
+  </Style>
+
+  <!-- ==== Page layout ==== -->
+  <!-- The page column: 32px padding, centred, capped so lines stay readable on wide windows. -->
+  <Style Selector="DockPanel.page">
+    <Setter Property="Margin" Value="32,28,32,20"/>
+    <Setter Property="MaxWidth" Value="1040"/>
+  </Style>
+  <Style Selector="DockPanel.page-header">
+    <Setter Property="Margin" Value="0,0,0,24"/>
+  </Style>
+  <!-- Header actions dock right of the title when wide, restack below it when narrow (the
+       .narrow class comes from Controls/Responsive.cs on the page UserControl). These must be
+       style setters, not inline values, so the .narrow rule can win. -->
+  <Style Selector="StackPanel.actions">
+    <Setter Property="(DockPanel.Dock)" Value="Right"/>
+    <Setter Property="Orientation" Value="Horizontal"/>
+    <Setter Property="Spacing" Value="{StaticResource PmStackGapCondensed}"/>
+    <Setter Property="VerticalAlignment" Value="Bottom"/>
+    <Setter Property="Margin" Value="24,0,0,4"/>
+  </Style>
+  <Style Selector=":is(UserControl).narrow StackPanel.actions">
+    <Setter Property="(DockPanel.Dock)" Value="Bottom"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="Margin" Value="0,16,0,0"/>
+  </Style>
+
+  <!-- Section label above a box, inside a page. -->
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontFamily" Value="{StaticResource PmFontHeading}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextTitleSmallFontSize}"/>
+    <Setter Property="LineHeight" Value="{StaticResource PmTextTitleSmallLineHeight}"/>
+    <Setter Property="FontWeight" Value="{StaticResource PmTextTitleSmallFontWeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorDefault}"/>
+    <Setter Property="Margin" Value="0,0,0,8"/>
+  </Style>
+
+  <!-- ==== Focus ==== -->
+  <!-- Purrimer controls draw their own focus ring (2px focus-outlineColor at a 2px offset,
+       following the control's radius). Avalonia's default focus adorner is a square double
+       rectangle drawn on top of that, which turned the toggle into a square-inside-a-pill;
+       switch it off wherever the Purrimer ring is drawn. (Button covers ToggleSwitch, CheckBox,
+       RadioButton and IconButton; ComboBox covers pm:Select.) -->
+  <Style Selector=":is(Button), :is(ComboBox), ListBoxItem, pm|Card, pm|Dialog, pm|Snackbar">
+    <Setter Property="FocusAdorner" Value="{x:Null}"/>
+  </Style>
+
+  <!-- ==== Built-in controls Purrimer doesn't restyle ==== -->
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource PmBgColorEmphasis}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PmFgColorOnEmphasis}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PmBorderRadiusMedium}"/>
+    <Setter Property="Padding" Value="8,4"/>
+    <Setter Property="FontFamily" Value="{StaticResource PmFontSans}"/>
+    <Setter Property="FontSize" Value="{StaticResource PmTextBodySmallFontSize}"/>
+  </Style>
+
+  <Style Selector="GridSplitter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="MinHeight" Value="8"/>
+  </Style>
+  <Style Selector="GridSplitter:pointerover">
+    <Setter Property="Background" Value="{DynamicResource PmBorderColorMuted}"/>
+  </Style>
+
+</Styles>

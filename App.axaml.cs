@@ -16,6 +16,21 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        ApplyThemeOverride();
+    }
+
+    /// <summary>The app follows the Windows light/dark setting (Blanc/Noir). For screenshots and
+    /// design checks, WINBUTLER_THEME=blanc|noir pins one variant for this process only; it is
+    /// never persisted.</summary>
+    private void ApplyThemeOverride()
+    {
+        var theme = Environment.GetEnvironmentVariable("WINBUTLER_THEME")?.Trim().ToLowerInvariant();
+        RequestedThemeVariant = theme switch
+        {
+            "blanc" or "light" => Avalonia.Styling.ThemeVariant.Light,
+            "noir" or "dark" => Avalonia.Styling.ThemeVariant.Dark,
+            _ => RequestedThemeVariant,
+        };
     }
 
     public override void OnFrameworkInitializationCompleted()

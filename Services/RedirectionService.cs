@@ -114,7 +114,7 @@ public sealed class RedirectionService : IRedirectionService
                 Succeeded = true,
                 WasDryRun = true,
                 BytesMoved = candidate.SizeBytes,
-                Message = $"DRY RUN — would move {candidate.DisplayName} " +
+                Message = $"Dry run: we would move {candidate.DisplayName} " +
                           $"({SizeFormatter.Format(candidate.SizeBytes)}) to {dest} and create a junction.",
             };
         }
@@ -242,7 +242,7 @@ public sealed class RedirectionService : IRedirectionService
                 Succeeded = true,
                 WasDryRun = true,
                 BytesMoved = record.SizeBytes,
-                Message = $"DRY RUN — would remove the junction and move data back from {dest} to {source}.",
+                Message = $"Dry run: we would remove the junction and move the data back from {dest} to {source}.",
             };
         }
 

@@ -1,6 +1,7 @@
 <!--
-  Shared checklist-row DataTemplate for CleanupTargetViewModel (Temp/Cache/Electron-version
-  screens) — one definition instead of duplicating the row XAML per screen.
+  Shared checklist row for CleanupTargetViewModel (Temp/Cache/Apps/Steam pages): one definition
+  instead of the row XAML per screen. A Purrimer list row: muted divider, one-step hover fill,
+  path in mono with the reason under it, a risk Chip, and the size right-aligned.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,27 +9,20 @@
                      xmlns:shared="using:WinButler.Views.Shared">
 
   <DataTemplate x:Key="WbChecklistRowTemplate" x:DataType="vm:CleanupTargetViewModel">
-    <Border BorderBrush="{DynamicResource WbBorderFaintBrush}" BorderThickness="0,0,0,1" Padding="16,12">
-      <Border.Styles>
-        <Style Selector="Border:pointerover">
-          <Setter Property="Background" Value="{DynamicResource WbSurface2Brush}"/>
-        </Style>
-      </Border.Styles>
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
-        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"/>
+    <Border Classes="row">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource PmStackGapNormal}">
+        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
+                  AutomationProperties.Name="{Binding FullPath}"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="{Binding FullPath}" FontFamily="{DynamicResource WbFontReadout}"
-                     FontSize="{StaticResource WbTextXs}" Foreground="{DynamicResource WbTextBrush}"
-                     TextTrimming="CharacterEllipsis"/>
-          <TextBlock Text="{Binding Reason}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                     FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
+          <TextBlock Classes="mono" Text="{Binding FullPath}" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding FullPath}"/>
+          <TextBlock Classes="body-small muted" Text="{Binding Reason}" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
         <shared:RiskBadgeView Grid.Column="2" Risk="{Binding Risk}" VerticalAlignment="Center"/>
-        <!-- MinWidth (not Width): a fixed width makes long values ("139.04 MB") overflow
-             past the grid's right edge under the scrollbar. -->
-        <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontFamily="{DynamicResource WbFontReadout}"
-                   VerticalAlignment="Center" MinWidth="70" TextAlignment="Right"
-                   Foreground="{DynamicResource WbTextBrush}"/>
+        <!-- MinWidth (not Width): a fixed width lets long values ("139.04 MB") overflow. -->
+        <TextBlock Grid.Column="3" Classes="body strong" Text="{Binding SizeText}"
+                   FontFamily="{StaticResource PmFontNumeric}"
+                   VerticalAlignment="Center" MinWidth="80" TextAlignment="Right"/>
       </Grid>
     </Border>
   </DataTemplate>

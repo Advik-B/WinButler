@@ -66,7 +66,7 @@ public sealed class SystemToolsPageTests : MessengerIsolatedTest
         Dispatcher.UIThread.RunJobs();
 
         Assert.Empty(runner.Ran); // nothing executed
-        Assert.Contains(vm.Output, l => l.Contains("DRY RUN"));
+        Assert.Contains(vm.Output, l => l.Contains("Dry run"));
         Assert.Contains(vm.Output, l => l.Contains("StartComponentCleanup"));
     }
 
@@ -238,7 +238,7 @@ public sealed class SystemToolsPageTests : MessengerIsolatedTest
         Dispatcher.UIThread.RunJobs();
 
         var runButtons = window.GetVisualDescendants().OfType<Button>()
-            .Where(b => (b.Content as string) == "RUN").ToList();
+            .Where(b => (b.Content as string) == "Run").ToList();
 
         Assert.NotEmpty(runButtons);                       // the action rows rendered
         Assert.All(runButtons, b => Assert.NotNull(b.Command));       // the $parent binding resolved
@@ -249,29 +249,30 @@ public sealed class SystemToolsPageTests : MessengerIsolatedTest
         cleanupButton.Command!.Execute(cleanupButton.CommandParameter);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Contains(vm.Output, l => l.Contains("DRY RUN"));
+        Assert.Contains(vm.Output, l => l.Contains("Dry run"));
     }
 
     /// <summary>
-    /// The ADVANCED divider's <c>IsVisible="{Binding HasAdvancedActions}"</c> is the one binding
+    /// The Advanced section's <c>IsVisible="{Binding HasAdvancedActions}"</c> is the one binding
     /// whose failure mode is silent *hiding* — a compiled binding that didn't resolve would leave
-    /// the "CAN BREAK THINGS" warning off the page while the advanced actions below it still render.
+    /// the "these can break things" warning off the page while the advanced actions still render.
     /// The VM-level assertions elsewhere can't see that, so prove it against the real view.
     /// </summary>
     [AvaloniaFact]
-    public void Advanced_divider_renders_when_advanced_actions_exist()
+    public void Advanced_warning_renders_when_advanced_actions_exist()
     {
         var vm = NewVm(true, new FakeRunner());
         var window = new Window { Content = new SystemToolsPageView { DataContext = vm }, Width = 900, Height = 640 };
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        var banner = window.GetVisualDescendants().OfType<TextBlock>()
-            .FirstOrDefault(t => t.Text is not null && t.Text.StartsWith("ADVANCED"));
+        var banner = window.GetVisualDescendants().OfType<WinButler.Purrimer.Banner>()
+            .FirstOrDefault(b => b.Title is not null && b.Title.StartsWith("Advanced"));
 
         Assert.NotNull(banner);
         Assert.True(vm.HasAdvancedActions);
-        Assert.True(banner!.IsVisible);                       // the binding resolved, not silently false
-        Assert.True(((Control)banner.Parent!).IsVisible);     // ...on the Border that actually carries it
+        Assert.Equal("attention", banner!.Tone);              // a warning, not a neutral note
+        Assert.True(banner.IsVisible);                        // the binding resolved, not silently false
+        Assert.True(((Control)banner.Parent!).IsVisible);     // ...and so did the section around it
     }
 }

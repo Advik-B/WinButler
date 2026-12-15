@@ -4,7 +4,7 @@ using WinButler.Models;
 
 namespace WinButler.Views.Shared;
 
-/// <summary>A colored dot + uppercase label ("SAFE"/"REVIEW"/"LOCKED") for a <see cref="RiskLevel"/>.
+/// <summary>A Purrimer Chip (tone, Octicon and word: Safe / Review / Locked) for a <see cref="RiskLevel"/>.
 /// Shared by the checklist screens (Temp/Cache/Redirect/Dev Junk) so the badge only needs
 /// building once — see the shared-components pass.</summary>
 public partial class RiskBadgeView : UserControl

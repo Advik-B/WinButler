@@ -2,138 +2,146 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:WinButler.ViewModels"
              xmlns:m="using:WinButler.Models"
+             xmlns:pm="clr-namespace:WinButler.Purrimer"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:wb="using:WinButler.Controls"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="680"
              x:Class="WinButler.Views.SystemToolsPageView"
              x:DataType="vm:SystemToolsPageViewModel"
-             Background="{DynamicResource WbBgBrush}">
+             wb:Responsive.NarrowUnder="860">
 
     <UserControl.Styles>
-        <Style Selector="Border.toolrow:pointerover">
-            <Setter Property="Background" Value="{DynamicResource WbSurface2Brush}"/>
+        <!-- Output panel beside the catalog when wide, below it when narrow. Style setters, not
+             inline values, so the .narrow rule can win. -->
+        <Style Selector="ContentControl.output">
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+            <Setter Property="Width" Value="400"/>
+            <Setter Property="Margin" Value="24,0,0,0"/>
+        </Style>
+        <Style Selector=":is(UserControl).narrow ContentControl.output">
+            <Setter Property="DockPanel.Dock" Value="Bottom"/>
+            <Setter Property="Width" Value="NaN"/>
+            <Setter Property="Height" Value="240"/>
+            <Setter Property="Margin" Value="0,24,0,0"/>
         </Style>
     </UserControl.Styles>
 
     <UserControl.Resources>
-        <!-- One action row: title + description on the left, RUN on the right.
-             NOTE: keep in sync with WbPrivacyOpTemplate below — same layout, different
-             button label + command (not worth parameterizing across two model types). -->
+        <!-- One action row: name and description, the run button on the right.
+             NOTE: keep in sync with WbPrivacyOpTemplate below — same layout, different button
+             label and command (not worth parameterising across two model types). -->
         <DataTemplate x:Key="WbSystemActionTemplate" DataType="m:SystemAction">
-            <Border Classes="toolrow" Background="{DynamicResource WbSurfaceInsetBrush}" CornerRadius="{StaticResource WbRadiusSm}"
-                    Padding="14,11" Margin="0,0,0,8">
+            <Border Classes="row" Padding="16,12">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="RUN" Classes="primary" VerticalAlignment="Center"
+                    <Button DockPanel.Dock="Right" Content="Run" VerticalAlignment="Center" Margin="16,0,0,0"
+                            pm:ButtonAssist.LeadingIcon="play"
                             Command="{Binding $parent[ItemsControl].((vm:SystemToolsPageViewModel)DataContext).RunActionCommand}"
                             CommandParameter="{Binding}"/>
-                    <StackPanel Spacing="3" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                   FontSize="{StaticResource WbTextSm}" Foreground="{DynamicResource WbTextBrush}"/>
-                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
-                                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="body strong" Text="{Binding Name}" TextWrapping="Wrap"/>
+                        <TextBlock Classes="body-small muted" Text="{Binding Description}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
         </DataTemplate>
 
-        <!-- One privacy row — same shape, but bound to RunPrivacyCommand.
+        <!-- One privacy row — same shape, bound to RunPrivacyCommand.
              NOTE: keep in sync with WbSystemActionTemplate above. -->
         <DataTemplate x:Key="WbPrivacyOpTemplate" DataType="m:PrivacyOp">
-            <Border Classes="toolrow" Background="{DynamicResource WbSurfaceInsetBrush}" CornerRadius="{StaticResource WbRadiusSm}"
-                    Padding="14,11" Margin="0,0,0,8">
+            <Border Classes="row" Padding="16,12">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="CLEAR" Classes="primary" VerticalAlignment="Center"
+                    <Button DockPanel.Dock="Right" Content="Clear" VerticalAlignment="Center" Margin="16,0,0,0"
+                            pm:ButtonAssist.LeadingIcon="trash"
                             Command="{Binding $parent[ItemsControl].((vm:SystemToolsPageViewModel)DataContext).RunPrivacyCommand}"
                             CommandParameter="{Binding}"/>
-                    <StackPanel Spacing="3" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                   FontSize="{StaticResource WbTextSm}" Foreground="{DynamicResource WbTextBrush}"/>
-                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
-                                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextTertiaryBrush}"/>
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="body strong" Text="{Binding Name}" TextWrapping="Wrap"/>
+                        <TextBlock Classes="body-small muted" Text="{Binding Description}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
         </DataTemplate>
     </UserControl.Resources>
 
-    <DockPanel Margin="28,24">
+    <DockPanel Classes="page" MaxWidth="1240">
 
-        <StackPanel DockPanel.Dock="Top" MaxWidth="620" Margin="0,0,0,18">
-            <TextBlock Text="SYSTEM · MAINTENANCE" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                       FontSize="{StaticResource WbText2xs}" LetterSpacing="2"
-                       Foreground="{DynamicResource WbAccentBrush}" Margin="0,0,0,6"/>
-            <TextBlock Text="System Tools" FontFamily="{DynamicResource WbFontDot}" FontWeight="Bold"
-                       FontSize="{StaticResource WbTextXl}" Foreground="{DynamicResource WbTextBrush}" Margin="0,0,0,6"/>
-            <TextBlock Text="One-click Windows maintenance. These run Windows' own tools (DISM, SFC, wevtutil, pnputil) — with Dry run on, they print what they would do without running it."
-                       TextWrapping="Wrap" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                       Foreground="{DynamicResource WbTextTertiaryBrush}"/>
-        </StackPanel>
+        <DockPanel Classes="page-header" DockPanel.Dock="Top">
+            <StackPanel Spacing="4" MaxWidth="680" HorizontalAlignment="Left">
+                <TextBlock Classes="title-large" Text="System tools"/>
+                <TextBlock Classes="body muted" TextWrapping="Wrap"
+                           Text="Windows maintenance in one click, using Windows' own tools (DISM, SFC, wevtutil, pnputil). With dry run on, we show what each one would do without running it."/>
+            </StackPanel>
+        </DockPanel>
 
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,12,0,0"
-                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" FontSize="{StaticResource WbTextXs}"
-                   Foreground="{DynamicResource WbTextTertiaryBrush}"/>
+        <TextBlock DockPanel.Dock="Bottom" Classes="body-small muted" Margin="4,12,0,0" TextWrapping="Wrap"
+                   Text="{Binding StatusText}"/>
 
-        <Grid ColumnDefinitions="*,16,*">
+        <DockPanel>
 
-            <!-- Left: the action catalog -->
-            <ScrollViewer Grid.Column="0">
-                <StackPanel>
-                    <ItemsControl ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource WbSystemActionTemplate}"/>
-
-                    <Border Margin="0,10,0,10" Padding="11,9" CornerRadius="{StaticResource WbRadiusSm}"
-                            IsVisible="{Binding HasAdvancedActions}"
-                            Background="{DynamicResource WbSurfaceInsetBrush}"
-                            BorderBrush="{DynamicResource WbSignalLiveBrush}" BorderThickness="1">
-                        <TextBlock Text="ADVANCED — CAN BREAK THINGS. USE ONLY IF YOU KNOW YOU NEED IT."
-                                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold" LetterSpacing="1"
-                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbSignalLiveBrush}"/>
+            <!-- Streamed command output -->
+            <ContentControl Classes="box output">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="box-header">
+                        <DockPanel VerticalAlignment="Center">
+                            <Button DockPanel.Dock="Right" Classes="small" Content="Cancel"
+                                    Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <pm:Icon IconName="terminal" Foreground="{DynamicResource PmFgColorMuted}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="body-small strong" Text="Output" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
-
-                    <ItemsControl ItemsSource="{Binding AdvancedActions}" ItemTemplate="{StaticResource WbSystemActionTemplate}"/>
-
-                    <TextBlock Text="PRIVACY" Margin="2,10,0,8" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                               LetterSpacing="1.5" FontSize="{StaticResource WbText2xs}"
-                               Foreground="{DynamicResource WbTextMutedBrush}"/>
-                    <ItemsControl ItemsSource="{Binding PrivacyOps}" ItemTemplate="{StaticResource WbPrivacyOpTemplate}"/>
-                </StackPanel>
-            </ScrollViewer>
-
-            <!-- Right: streamed command output -->
-            <Border Grid.Column="2" BorderBrush="{DynamicResource WbBorderBrush}" BorderThickness="1"
-                    CornerRadius="{StaticResource WbRadiusMd}" Background="{DynamicResource WbSurfaceBrush}"
-                    ClipToBounds="True">
-                <DockPanel Margin="14,12">
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="CANCEL" Classes="ghost"
-                                Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/>
-                        <TextBlock Text="OUTPUT" VerticalAlignment="Center" FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                   LetterSpacing="1.5" FontSize="{StaticResource WbText2xs}"
-                                   Foreground="{DynamicResource WbTextMutedBrush}"/>
-                    </DockPanel>
-                    <Panel>
-                        <TextBlock Text="OUTPUT WILL APPEAR HERE — RUN A TOOL" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" LetterSpacing="2" IsVisible="{Binding !Output.Count}"
-                                   FontFamily="{DynamicResource WbFontUi}" FontWeight="Bold"
-                                   FontSize="{StaticResource WbText2xs}" Foreground="{DynamicResource WbTextMutedBrush}"/>
-                        <ScrollViewer>
+                    <Panel Background="{DynamicResource PmBgColorInset}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="24"
+                                    IsVisible="{Binding !Output.Count}">
+                            <pm:Icon IconName="terminal" Size="24" HorizontalAlignment="Center"
+                                     Foreground="{DynamicResource PmFgColorMuted}"/>
+                            <TextBlock Classes="body muted" TextAlignment="Center" TextWrapping="Wrap"
+                                       Text="Run a tool and its output shows up here."/>
+                        </StackPanel>
+                        <ScrollViewer Padding="16,12">
                             <ItemsControl ItemsSource="{Binding Output}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,1"
-                                                   FontFamily="{DynamicResource WbFontReadout}"
-                                                   FontSize="{StaticResource WbText2xs}"
-                                                   Foreground="{DynamicResource WbTextSecondaryBrush}"/>
+                                        <TextBlock Classes="mono small" Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,2"/>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
                     </Panel>
                 </DockPanel>
-            </Border>
-        </Grid>
+            </ContentControl>
+
+            <!-- The action catalog -->
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="{StaticResource PmStackGapSpacious}" Margin="0,0,14,4">
+                    <StackPanel>
+                        <TextBlock Classes="section" Text="Maintenance"/>
+                        <ContentControl Classes="box">
+                            <ItemsControl ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource WbSystemActionTemplate}"/>
+                        </ContentControl>
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding HasAdvancedActions}" Spacing="{StaticResource PmStackGapCondensed}">
+                        <TextBlock Classes="section" Text="Advanced" Margin="0"/>
+                        <pm:Banner Tone="attention" Title="Advanced tools"
+                                   IsVisible="{Binding HasAdvancedActions}"
+                                   Text="These can break things. Read each one before you run it, and only use it if you know you need it."/>
+                        <ContentControl Classes="box">
+                            <ItemsControl ItemsSource="{Binding AdvancedActions}" ItemTemplate="{StaticResource WbSystemActionTemplate}"/>
+                        </ContentControl>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Classes="section" Text="Privacy"/>
+                        <ContentControl Classes="box">
+                            <ItemsControl ItemsSource="{Binding PrivacyOps}" ItemTemplate="{StaticResource WbPrivacyOpTemplate}"/>
+                        </ContentControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
 
     </DockPanel>
 </UserControl>
